@@ -1,0 +1,277 @@
+{
+ "XAUUSD": {
+  "H4": {
+   "membres": [
+    {
+     "id": "range_asie",
+     "nom": "Range de nuit",
+     "description": "Mesure le haut et le bas de la nuit, puis suit la cassure à l'ouverture de Londres (1 trade par jour max).",
+     "params": [
+      9,
+      true
+     ],
+     "sl": 3,
+     "tp": 3,
+     "trail": 0,
+     "magic": 770109,
+     "test": {
+      "rend": 17.9,
+      "dd": 3.0,
+      "n": 65,
+      "reus": 63,
+      "pf": 1.68
+     }
+    },
+    {
+     "id": "cassure_canal",
+     "nom": "Tortues",
+     "description": "Achète quand le prix dépasse son plus haut des dernières bougies, vend quand il casse son plus bas.",
+     "params": [
+      40,
+      false
+     ],
+     "sl": 3,
+     "tp": 6,
+     "trail": 0,
+     "magic": 770103,
+     "test": {
+      "rend": 20.2,
+      "dd": 4.0,
+      "n": 38,
+      "reus": 50,
+      "pf": 1.94
+     }
+    },
+    {
+     "id": "pullback",
+     "nom": "Repli",
+     "description": "Achète les petits replis quand la tendance monte (et vend les rebonds quand elle descend).",
+     "params": [
+      [
+       10,
+       30
+      ],
+      false
+     ],
+     "sl": 1.5,
+     "tp": 4.5,
+     "trail": 0,
+     "magic": 770101,
+     "test": {
+      "rend": 27.5,
+      "dd": 12.3,
+      "n": 121,
+      "reus": 31,
+      "pf": 1.27
+     }
+    }
+   ],
+   "test": {
+    "rend": 22.1,
+    "dd": 5.4,
+    "n": 224
+   }
+  },
+  "H1": {
+   "membres": [
+    {
+     "id": "cassure_canal",
+     "nom": "Tortues",
+     "description": "Achète quand le prix dépasse son plus haut des dernières bougies, vend quand il casse son plus bas.",
+     "params": [
+      20,
+      true
+     ],
+     "sl": 1.5,
+     "tp": 3,
+     "trail": 0,
+     "magic": 770103,
+     "test": {
+      "rend": 24.2,
+      "dd": 14.2,
+      "n": 226,
+      "reus": 37,
+      "pf": 1.16
+     }
+    },
+    {
+     "id": "range_asie",
+     "nom": "Range de nuit",
+     "description": "Mesure le haut et le bas de la nuit, puis suit la cassure à l'ouverture de Londres (1 trade par jour max).",
+     "params": [
+      9,
+      true
+     ],
+     "sl": 2.5,
+     "tp": 3,
+     "trail": 0,
+     "magic": 770109,
+     "test": {
+      "rend": 26.5,
+      "dd": 7.1,
+      "n": 129,
+      "reus": 54,
+      "pf": 1.37
+     }
+    },
+    {
+     "id": "croisement_rsi",
+     "nom": "Moyennes + RSI",
+     "description": "Entre quand le RSI repasse 50 dans le sens des moyennes.",
+     "params": [
+      [
+       9,
+       21
+      ],
+      true
+     ],
+     "sl": 2,
+     "tp": 4,
+     "trail": 0,
+     "magic": 770102,
+     "test": {
+      "rend": 22.8,
+      "dd": 5.0,
+      "n": 83,
+      "reus": 42,
+      "pf": 1.4
+     }
+    }
+   ],
+   "test": {
+    "rend": 25.2,
+    "dd": 5.0,
+    "n": 438
+   }
+  }
+ },
+ "US30": {
+  "H1": {
+   "membres": [
+    {
+     "id": "cassure_ema200",
+     "nom": "Moyenne 200",
+     "description": "Franchissement de la moyenne 200 avec élan",
+     "params": [
+      50,
+      25
+     ],
+     "sl": 2,
+     "tp": 6,
+     "trail": 0,
+     "magic": 770104,
+     "test": {
+      "rend": 4.3,
+      "dd": 11.4,
+      "n": 31,
+      "reus": 29,
+      "pf": 1.18
+     }
+    },
+    {
+     "id": "supertrend",
+     "nom": "Supertrend",
+     "description": "Retournement Supertrend",
+     "params": [
+      4.0,
+      false
+     ],
+     "sl": 2,
+     "tp": 6,
+     "trail": 0,
+     "magic": 770108,
+     "test": {
+      "rend": 51.4,
+      "dd": 14.1,
+      "n": 92,
+      "reus": 37,
+      "pf": 1.71
+     }
+    },
+    {
+     "id": "tendance_adx",
+     "nom": "ADX",
+     "description": "Croisement de moyennes + ADX (marché qui tend)",
+     "params": [
+      [
+       50,
+       200
+      ],
+      25
+     ],
+     "sl": 1.5,
+     "tp": 4.5,
+     "trail": 0,
+     "magic": 770110,
+     "test": {
+      "rend": 8.7,
+      "dd": 7.0,
+      "n": 23,
+      "reus": 35,
+      "pf": 1.55
+     }
+    }
+   ],
+   "test": {
+    "rend": 20.5,
+    "dd": 4.7,
+    "n": 146
+   }
+  },
+  "H4": {
+   "membres": [
+    {
+     "id": "croisement_rsi",
+     "nom": "Moyennes + RSI",
+     "description": "Entre quand le RSI repasse 50 dans le sens des moyennes.",
+     "params": [
+      [
+       10,
+       30
+      ],
+      false
+     ],
+     "sl": 3,
+     "tp": 6,
+     "trail": 0,
+     "magic": 770102,
+     "test": {
+      "rend": 13.5,
+      "dd": 4.9,
+      "n": 26,
+      "reus": 50,
+      "pf": 1.96
+     }
+    },
+    {
+     "id": "tendance_adx",
+     "nom": "ADX",
+     "description": "Croisement de moyennes + ADX (marché qui tend)",
+     "params": [
+      [
+       9,
+       21
+      ],
+      20
+     ],
+     "sl": 1.5,
+     "tp": 4.5,
+     "trail": 0,
+     "magic": 770110,
+     "test": {
+      "rend": 6.5,
+      "dd": 5.9,
+      "n": 33,
+      "reus": 30,
+      "pf": 1.27
+     }
+    }
+   ],
+   "test": {
+    "rend": 9.1,
+    "dd": 4.0,
+    "n": 58
+   }
+  }
+ }
+}

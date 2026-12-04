@@ -1,0 +1,103 @@
+{
+ "symbole": "BTCUSD",
+ "choisie_le": "2026-11-09",
+ "test_equipe": {
+  "rend": 22.5,
+  "dd": 4.7,
+  "n": 63,
+  "pf": 1.89,
+  "annees": {
+   "2024": 6.8,
+   "2025": 12.0,
+   "2026": 2.4
+  }
+ },
+ "depuis_2019": {
+  "rend": 101.4,
+  "dd": 7.3,
+  "n": 204,
+  "pf": 2.02,
+  "annees": {
+   "2019": -4.5,
+   "2020": 14.5,
+   "2021": 17.2,
+   "2022": -1.7,
+   "2023": 20.5,
+   "2024": 15.6,
+   "2025": 12.0,
+   "2026": 2.4
+  }
+ },
+ "risque_par_membre_pct": 1.0,
+ "membres": [
+  {
+   "id": "bollinger",
+   "type": "objectif",
+   "echeance": "H4",
+   "nom": "Bollinger",
+   "magic": 771105,
+   "description": "Retour à la moyenne : achète quand le prix sort trop bas de sa bande de Bollinger dans une tendance haussière (et inversement).",
+   "params": [
+    2.5,
+    true
+   ],
+   "sl": 3,
+   "tp": 3,
+   "trail": 0,
+   "test": {
+    "rend": 9.7,
+    "dd": 2.1,
+    "n": 20,
+    "reus": 75,
+    "pf": 2.79
+   }
+  },
+  {
+   "id": "tendance_adx",
+   "type": "objectif",
+   "echeance": "H4",
+   "nom": "ADX",
+   "magic": 771110,
+   "description": "Croisement de moyennes 50/200, seulement quand le marché tend vraiment (ADX au-dessus de 25).",
+   "params": [
+    [
+     50,
+     200
+    ],
+    25
+   ],
+   "sl": 2,
+   "tp": 4,
+   "trail": 0,
+   "test": {
+    "rend": 7.3,
+    "dd": 3.5,
+    "n": 21,
+    "reus": 48,
+    "pf": 1.57
+   }
+  },
+  {
+   "id": "elan",
+   "type": "tendance",
+   "echeance": "D1",
+   "nom": "Élan",
+   "magic": 771103,
+   "description": "Achète quand le BTC a pris plus de 5 % en 30 jours et reste au-dessus de sa moyenne 100 jours ; sort dès que l'élan devient négatif. Stop qui suit le prix à 3 ATR, pas d'objectif fixe.",
+   "params": [
+    30,
+    5,
+    100,
+    1
+   ],
+   "stop_atr": 3.0,
+   "test": {
+    "rend": 3.1,
+    "dd": 2.6,
+    "n": 21,
+    "reus": 48,
+    "pf": 1.6
+   }
+  }
+ ]
+}

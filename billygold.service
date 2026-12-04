@@ -1,0 +1,11 @@
+[Unit]
+Description=BillyGold - tableau de bord trading or (paper-trading, demo)
+After=network.target
+[Service]
+Type=simple
+WorkingDirectory=/opt/billysoft/billygold
+ExecStart=/usr/bin/python3 /opt/billysoft/billygold/serveur.py
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

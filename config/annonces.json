@@ -1,0 +1,72 @@
+[
+ {
+  "t": 1796000700,
+  "pays": "JPY",
+  "titre": "BOJ Gov Ueda Speaks",
+  "prevision": "",
+  "precedent": ""
+ },
+ {
+  "t": 1796045400,
+  "pays": "CAD",
+  "titre": "GDP m/m",
+  "prevision": "-0.1%",
+  "precedent": "0.0%"
+ },
+ {
+  "t": 1796112900,
+  "pays": "AUD",
+  "titre": "RBA Gov Bullock Speaks",
+  "prevision": "",
+  "precedent": ""
+ },
+ {
+  "t": 1796171400,
+  "pays": "AUD",
+  "titre": "GDP q/q",
+  "prevision": "0.5%",
+  "precedent": "0.4%"
+ },
+ {
+  "t": 1796196600,
+  "pays": "CHF",
+  "titre": "CPI m/m",
+  "prevision": "-0.2%",
+  "precedent": "0.2%"
+ },
+ {
+  "t": 1796391000,
+  "pays": "CAD",
+  "titre": "Employment Change",
+  "prevision": "19.2K",
+  "precedent": "-4.7K"
+ },
+ {
+  "t": 1796391000,
+  "pays": "CAD",
+  "titre": "Unemployment Rate",
+  "prevision": "6.7%",
+  "precedent": "6.7%"
+ },
+ {
+  "t": 1796391000,
+  "pays": "USD",
+  "titre": "Average Hourly Earnings m/m",
+  "prevision": "0.3%",
+  "precedent": "0.4%"
+ },
+ {
+  "t": 1796391000,
+  "pays": "USD",
+  "titre": "Non-Farm Employment Change",
+  "prevision": "94K",
+  "precedent": "165K"
+ },
+ {
+  "t": 1796391000,
+  "pays": "USD",
+  "titre": "Unemployment Rate",
+  "prevision": "4.1%",
+  "precedent": "4.1%"
+ }
+]

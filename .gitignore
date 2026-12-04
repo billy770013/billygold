@@ -1,0 +1,34 @@
+# --- Données vivantes : JAMAIS dans le dépôt ---
+utilisateurs.json
+iphones.json
+partages.json
+support.json
+comptes/
+*.log
+journal*.json
+live.json
+etat*.json
+memoire*.json
+commandes*.json
+alertes*.json
+resumes_envoyes.json
+build_notifs*.json
+
+# --- Historiques de cours (lourds, se retéléchargent) ---
+histo/
+bougies/
+bougies_btc/
+*_resultats.json
+
+# --- Secrets ---
+.env
+*.env
+*.p8
+*.pem
+*.key
+
+# --- Wine / MetaTrader / Python ---
+wine11/
+__pycache__/
+*.pyc
+.venv/

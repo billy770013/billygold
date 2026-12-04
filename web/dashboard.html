@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BillyGold</title>
+<style>
+  :root{--bg:#0f0a04;--card:rgba(255,255,255,.08);--line:rgba(255,255,255,.16);--txt:#fff;--sub:rgba(255,255,255,.62);--or:#ffc74a;--vert:#30d158;--rouge:#ff453a;--bleu:#5b8cff}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100vh;color:var(--txt);background:radial-gradient(120% 80% at 50% 115%,#ffdb7a 0%,#f9a829 16%,#cc6b10 32%,#7a3d0a 52%,#381c07 72%,#0f0a04 100%) fixed;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;padding:16px;max-width:860px;margin:0 auto}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+  .logo{width:44px;height:44px;border-radius:14px;box-shadow:0 0 18px rgba(255,199,74,.5);background:linear-gradient(145deg,#ffdc73,#dc8c1a);
+    display:flex;align-items:center;justify-content:center;font-weight:900;color:#2a1c00;font-size:20px}
+  h1{font-size:26px;margin:0;font-weight:800;letter-spacing:-.02em}
+  .demo{margin-left:auto;font-size:11px;font-weight:800;color:#2a1c00;background:var(--or);padding:5px 10px;border-radius:999px}
+  .maj{color:var(--sub);font-size:12px;margin:2px 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px;margin-bottom:14px;-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+  .lab{color:var(--sub);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .big{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:3px}
+  .px{font-variant-numeric:tabular-nums}
+  .sig{display:flex;align-items:center;gap:14px}
+  .pill{font-size:22px;font-weight:900;padding:12px 18px;border-radius:14px}
+  .b-achat{background:rgba(39,208,138,.15);color:var(--vert)}
+  .b-vente{background:rgba(255,93,93,.15);color:var(--rouge)}
+  .b-attente{background:rgba(135,149,168,.15);color:var(--sub)}
+  .conf{flex:1}
+  .barre{height:9px;background:#1b2234;border-radius:999px;overflow:hidden;margin-top:6px}
+  .barre>div{height:100%;background:linear-gradient(90deg,#F4B942,#27d08a)}
+  .pos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+  .pos div .lab{font-size:10.5px}
+  .pos div b{font-size:15px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{padding:9px 6px;text-align:left;border-bottom:1px solid var(--line)}
+  th{color:var(--sub);font-weight:600;font-size:11px;text-transform:uppercase}
+  .g{color:var(--vert)} .r{color:var(--rouge)}
+  .mono{font-variant-numeric:tabular-nums}
+  svg{width:100%;height:120px;display:block}
+  .note{color:var(--sub);font-size:11.5px;line-height:1.5;margin-top:2px}
+  .onglets{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:8px 0 14px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+  .onglets button{border:0;border-radius:12px;padding:11px;font:inherit;font-weight:800;font-size:15px;color:var(--sub);background:transparent;cursor:pointer}
+  .onglets button.actif{background:linear-gradient(145deg,#ffdc73,#dc8c1a);color:#2a1c00;box-shadow:0 4px 14px rgba(255,199,74,.35)}
+  .onglets button[data-m="btc"].actif{background:linear-gradient(145deg,#ffb347,#f7931a);color:#2a1300}
+  .membre{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .membre:last-child{border:0}.membre small{display:block;color:var(--sub);font-size:11.5px;margin-top:2px}
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="logo" id="logo">Au</div>
+    <h1>BillyGold</h1>
+    <span class="demo">COMPTE DÉMO</span>
+  </div>
+  <div class="onglets"><button data-m="or">🥇 OR</button><button data-m="btc">₿ BTC</button></div>
+  <div class="maj" id="maj">Chargement…</div>
+
+  <div class="card">
+    <div class="grid">
+      <div>
+        <div class="lab" id="spotLab">Or · XAU/USD en direct</div>
+        <div class="big px" id="spot">—</div>
+      </div>
+      <div>
+        <div class="lab" id="sigLab">Signal actuel</div>
+        <div class="sig" style="margin-top:4px">
+          <div class="pill b-attente" id="sigPill">—</div>
+          <div class="conf"><div class="lab" id="confTxt">confiance</div><div class="barre"><div id="confBar" style="width:0%"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <div><div class="lab">Compte démo</div><div class="big px" id="equity">—</div></div>
+      <div><div class="lab">Gain du robot</div><div class="big px" id="gain">—</div></div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div><div class="lab">Perte max (drawdown)</div><div class="big px" id="dd" style="font-size:22px">—</div></div>
+      <div><div class="lab">Trades</div><div class="big px" id="nb" style="font-size:22px">—</div></div>
+    </div>
+    <svg id="courbe" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
+    <div class="note" id="noteCompte">Vraies données du compte démo MetaQuotes. Aucun argent réel.</div>
+  </div>
+
+  <div class="card" id="posCard">
+    <div class="lab">Position ouverte</div>
+    <div id="posVide" class="note" style="margin-top:6px">Aucune position en ce moment.</div>
+    <div class="pos" id="posDet" style="display:none">
+      <div><div class="lab">Sens</div><b id="pSens">—</b></div>
+      <div><div class="lab">Entrée</div><b class="mono" id="pEntree">—</b></div>
+      <div><div class="lab">Gain latent</div><b class="mono" id="pPnl">—</b></div>
+      <div><div class="lab">Stop-loss</div><b class="mono r" id="pSl">—</b></div>
+      <div><div class="lab">Objectif</div><b class="mono g" id="pTp">—</b></div>
+      <div><div class="lab">Taille</div><b id="pConf">—</b></div>
+    </div>
+  </div>
+
+  <div class="card" id="equipeCard" style="display:none">
+    <div class="lab" style="margin-bottom:4px">Équipe Bitcoin</div>
+    <div id="equipe"></div>
+    <div class="note" id="equipeNote"></div>
+  </div>
+
+  <div class="card">
+    <div class="lab" style="margin-bottom:8px">Derniers trades</div>
+    <table><thead><tr><th>Sens</th><th>Entrée</th><th>Sortie</th><th>Résultat</th><th>Motif</th></tr></thead>
+    <tbody id="trades"></tbody></table>
+  </div>
+
+  <div class="card"><div class="lab">Robot</div><div class="note">Réglage (30 min / 1 h / 4 h) et pause depuis l'app iPhone BillyGold. Stop-loss et objectif posés chez le courtier, risque 1 % par trade.</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let DEV='€';
+let M=(()=>{try{return localStorage.getItem('bg_marche')||'or'}catch(e){return 'or'}})();
+function choisir(m){M=m;try{localStorage.setItem('bg_marche',m)}catch(e){}
+  document.querySelectorAll('.onglets button').forEach(b=>b.classList.toggle('actif',b.dataset.m===m));
+  $('logo').textContent=m==='btc'?'₿':'Au'; document.title=m==='btc'?'BillyGold · Bitcoin':'BillyGold';
+  $('spotLab').textContent=m==='btc'?'Bitcoin · BTC/USD en direct':'Or · XAU/USD en direct'; charge();}
+document.addEventListener('click',ev=>{const b=ev.target.closest('.onglets button'); if(b) choisir(b.dataset.m);});
+const eur=n=>(n>=0?'+':'')+n.toLocaleString('fr-FR',{maximumFractionDigits:2})+' '+DEV;
+function courbe(pts){
+  if(!pts||pts.length<2){$('courbe').innerHTML='';return;}
+  const v=pts.map(p=>p[1]), mn=Math.min(...v), mx=Math.max(...v), r=(mx-mn)||1;
+  const n=pts.length;
+  const d=v.map((y,i)=>`${(i/(n-1)*600).toFixed(1)},${(120-(y-mn)/r*110-5).toFixed(1)}`).join(' ');
+  const up=v[v.length-1]>=v[0];
+  const col=up?'#27d08a':'#ff5d5d';
+  $('courbe').innerHTML=`<polyline fill="none" stroke="${col}" stroke-width="2" points="${d}"/>`+
+    `<polyline fill="${col}22" stroke="none" points="0,120 ${d} 600,120"/>`;
+}
+async function charge(){
+  try{
+    const e=await (await fetch('api/etat?marche='+M+'&t='+Date.now())).json();
+    if((e.marche||'or')!==M) return;
+    if(!e.maj){$('maj').textContent='En attente du robot…';return;}
+    DEV=e.devise==='USD'?'$':'€';
+    $('spot').textContent=(e.spot||0).toLocaleString('fr-FR',{minimumFractionDigits:2})+' $';
+    const s=e.signal||{sens:'ATTENTE',conf:0};
+    $('sigLab').textContent='Signal '+(M==='btc'?'équipe (4 h + 1 jour)':({M30:'30 min',H1:'1 h',H4:'4 h'}[(e.reglages||{}).echeance]||''))+(e.reglages&&!e.reglages.actif?' · robot en pause':'');
+    $('noteCompte').textContent=M==='btc'?'Vraies données du compte démo BlackBull n° '+e.compte+' (Bitcoin). Aucun argent réel.':'Vraies données du compte démo MetaQuotes. Aucun argent réel.';
+    const mb=(e.marches||{}).BTCUSD, eq=mb&&mb.conditions&&mb.conditions.equipe;
+    $('equipeCard').style.display=M==='btc'&&eq?'block':'none';
+    if(M==='btc'&&eq){
+      $('equipe').innerHTML=eq.map(x=>`<div class="membre"><div><b>${x.nom}</b> <span class="lab">${x.echeance==='D1'?'1 jour':'4 h'}</span><small>${x.description}</small></div>`+
+        `<div style="text-align:right;white-space:nowrap"><b class="${x.position?'g':''}">${x.position?'en position':(x.si_maintenant==='RIEN'?'attend':x.si_maintenant)}</b><small>test ${x.test?(x.test.rend>0?'+':'')+x.test.rend+' %':'—'}</small></div></div>`).join('');
+      const t=(e.equipe_test||{}).test; $('equipeNote').textContent=t?`Test de l'équipe (juillet 2024 → aujourd'hui, jamais vu pendant les choix) : ${t.rend>0?'+':''}${t.rend} % · perte max ${t.dd} % · ${t.n} trades.`:'';
+    }
+    const pill=$('sigPill'); pill.textContent=s.sens;
+    pill.className='pill '+(s.sens==='ACHAT'?'b-achat':s.sens==='VENTE'?'b-vente':'b-attente');
+    $('confBar').style.width=Math.round((s.conf||0)*100)+'%';
+    $('confTxt').textContent='confiance '+Math.round((s.conf||0)*100)+'%';
+    $('equity').textContent=(e.equity||0).toLocaleString('fr-FR',{maximumFractionDigits:0})+' '+DEV;
+    const g=(e.equity||0)-(e.depart||e.equity||0); $('gain').textContent=eur(g); $('gain').className='big px '+(g>=0?'g':'r');
+    $('dd').textContent=(e.drawdown||0)+' %';
+    $('nb').textContent=(e.trades||[]).length;
+    courbe(e.courbe);
+    const p=e.position||(e.positions||[])[0];
+    if(p){
+      $('posVide').style.display='none'; $('posDet').style.display='grid';
+      $('pSens').textContent=p.sens===1?'ACHAT':'VENTE'; $('pSens').className=p.sens===1?'g':'r';
+      $('pEntree').textContent=Number(p.entree).toFixed(2);
+      const pnl=p.profit||0;
+      $('pPnl').textContent=eur(pnl); $('pPnl').className='mono '+(pnl>=0?'g':'r');
+      $('pSl').textContent=Number(p.sl).toFixed(2); $('pTp').textContent=p.tp?Number(p.tp).toFixed(2):'stop suiveur';
+      $('pConf').textContent=p.taille+' lot';
+    }else{$('posVide').style.display='block'; $('posDet').style.display='none';}
+    $('trades').innerHTML=(e.trades||[]).slice(0,12).map(t=>
+      `<tr><td class="${t.sens==='ACHAT'?'g':'r'}">${t.sens}</td><td class="mono">${t.entree}</td>`+
+      `<td class="mono">${t.sortie}</td><td class="mono ${t.pnl>=0?'g':'r'}">${eur(t.pnl)}</td>`+
+      `<td>${t.raison}</td></tr>`).join('');
+    const d=new Date((e.maj||0)*1000);
+    $('maj').textContent='Mis à jour à '+d.toLocaleTimeString('fr-FR')+' · actualisation auto';
+  }catch(err){$('maj').textContent='Erreur de chargement.';}
+}
+choisir(M); setInterval(charge,20000);
+</script>
+</body>
+</html>

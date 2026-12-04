@@ -1,0 +1,22 @@
+{
+ "echeance": "H1",
+ "actif": true,
+ "risque_pct": 1.0,
+ "perte_max_jour_pct": 2.0,
+ "pause_annonces": true,
+ "annonces_minutes": 30,
+ "horaires": {
+  "actif": false,
+  "debut": 8,
+  "fin": 22
+ },
+ "marches": {
+  "XAUUSD": true,
+  "XAGUSD": true
+ },
+ "alertes": true,
+ "resumes": true,
+ "mode": "equipe",
+ "securiser": true,
+ "securiser_euros": 100
+}

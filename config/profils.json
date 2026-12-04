@@ -1,0 +1,86 @@
+{
+ "H4": {
+  "params": {
+   "ef": 10,
+   "el": 30,
+   "mode": "pullback",
+   "ema200": true,
+   "sl": 2,
+   "tp": 6,
+   "trail": 0,
+   "be": false
+  },
+  "apprentissage": {
+   "rend": 43.2,
+   "dd": 8.9,
+   "n": 147,
+   "reus": 32,
+   "pf": 1.35,
+   "score": 4.862638930127071
+  },
+  "verification": {
+   "rend": 50.1,
+   "dd": 4.9,
+   "n": 50,
+   "reus": 46,
+   "pf": 2.46,
+   "score": 10.163007950580774
+  }
+ },
+ "H1": {
+  "params": {
+   "ef": 9,
+   "el": 21,
+   "mode": "cross",
+   "ema200": true,
+   "sl": 2,
+   "tp": 4,
+   "trail": 0,
+   "be": false
+  },
+  "apprentissage": {
+   "rend": 42.5,
+   "dd": 11.8,
+   "n": 205,
+   "reus": 40,
+   "pf": 1.3,
+   "score": 3.6070076556923647
+  },
+  "verification": {
+   "rend": 22.6,
+   "dd": 5.0,
+   "n": 83,
+   "reus": 42,
+   "pf": 1.4,
+   "score": 4.5047374027636575
+  }
+ },
+ "M30": {
+  "params": {
+   "ef": 9,
+   "el": 21,
+   "mode": "pullback",
+   "ema200": true,
+   "sl": 2.5,
+   "tp": 5,
+   "trail": 0,
+   "be": false
+  },
+  "apprentissage": {
+   "rend": 54.5,
+   "dd": 19.3,
+   "n": 544,
+   "reus": 37,
+   "pf": 1.14,
+   "score": 2.828659883369713
+  },
+  "verification": {
+   "rend": 18.6,
+   "dd": 10.2,
+   "n": 204,
+   "reus": 37,
+   "pf": 1.12,
+   "score": 1.820488831822346
+  }
+ }
+}

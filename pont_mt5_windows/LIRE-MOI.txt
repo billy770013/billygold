@@ -1,0 +1,13 @@
+BILLYGOLD — PONT MT5 (sur ton PC Windows) — COMPTE DÉMO UNIQUEMENT
+
+1) Installe MetaTrader 5 (version PC) : https://www.metatrader5.com/fr/download
+   Ouvre-le et cree TON compte DEMO : Fichier > Ouvrir un compte > MetaQuotes Ltd > compte de demonstration.
+   Note le numero et le mot de passe affiches a la fin, puis reporte-les en haut de mt5_pont.py
+   (COMPTE, SERVEUR, MDP) ainsi que ton identifiant BillyGold (AUTH) et l'adresse de ton serveur (API).
+2) Dans MT5 : Outils > Options > Expert Advisors > coche « Autoriser le trading algorithmique ».
+3) Double-clique sur LANCER.bat (laisse MT5 ouvert).
+
+Le pont recopie la position du tableau de bord BillyGold (même stop-loss et objectif).
+Par défaut MODE = "dry" : il écrit ce qu'il ferait, SANS envoyer d'ordre.
+Quand tu es rassuré, ouvre mt5_pont.py et mets MODE = "confirmation" (il te demande avant chaque ordre).
+Sécurité : il refuse de tourner si le compte n'est pas un compte démo.
