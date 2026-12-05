@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F0A04">
+<meta name="color-scheme" content="dark">
+<title>BillyGold</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFDB73'/%3E%3Cstop offset='1' stop-color='%23DB8C1A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='25' fill='none' stroke='%23382100' stroke-opacity='.25' stroke-width='2'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Arial Rounded MT Bold,Arial,sans-serif' font-size='27' font-weight='900' fill='%23382100'%3EAu%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="socle.css">
+<link rel="stylesheet" href="robot.css" onerror="this.remove()">
+<link rel="stylesheet" href="bilan.css" onerror="this.remove()">
+<link rel="stylesheet" href="reglages.css" onerror="this.remove()">
+</head>
+<body>
+<noscript><p style="padding:24px;color:#fff">BillyGold a besoin de JavaScript.</p></noscript>
+<!-- Chaque module s'enregistre avec BG.enregistrerEspace ; un module absent affiche « bientôt ». -->
+<script src="socle.js"></script>
+<script src="accueil.js"></script>
+<script src="marche.js"></script>
+<script src="robot.js" onerror="console.info('robot.js absent')"></script>
+<script src="bilan.js" onerror="console.info('bilan.js absent')"></script>
+<script src="reglages.js" onerror="console.info('reglages.js absent')"></script>
+</body>
+</html>

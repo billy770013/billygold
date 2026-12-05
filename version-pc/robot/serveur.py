@@ -762,7 +762,12 @@ class H(BaseHTTPRequestHandler):
             return
         u = urllib.parse.urlsplit(self.path); p = u.path.rstrip("/")
         q = dict(urllib.parse.parse_qsl(u.query))
-        if p in ("", "/dashboard", "/index.html"):
+        if PC and p in ("", "/index.html"):
+            # Version PC : l'app (copie de l'app iPhone) est dans web/app/.
+            self.send_response(302); self.send_header("Location", "/app/"); self.end_headers(); return
+        if p.startswith("/app"):
+            return self._app(p[4:].lstrip("/") or "index.html")
+        if p in ("", "/dashboard", "/index.html", "/classique"):
             return self._fichier(page("dashboard.html"), "text/html; charset=utf-8")
         marche = "btc" if (q.get("marche") == "btc" or q.get("symbole") == "BTCUSD") and "btc" in FICHIERS else "or"
         FX = F(marche)
@@ -852,6 +857,18 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Length", str(len(b))); self.send_header("Cache-Control", "no-store"); self.end_headers()
         self.wfile.write(b)
+
+    def _app(self, nom):
+        """Un fichier de web/app/, et rien d'autre : pas de « .. », pas de
+        sous-dossier, seulement les types de l'interface."""
+        types = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
+                 ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
+                 ".jpg": "image/jpeg", ".mp4": "video/mp4", ".woff2": "font/woff2"}
+        ext = os.path.splitext(nom)[1].lower()
+        if "/" in nom or "\\" in nom or nom.startswith(".") or ext not in types:
+            self.send_response(404); self.end_headers(); return
+        dossier = os.path.join(os.path.dirname(page("dashboard.html")), "app")
+        return self._fichier(os.path.join(dossier, nom), types[ext])
 
     def _fichier(self, chemin, kind):
         try:
