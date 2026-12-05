@@ -80,6 +80,43 @@
     .colonnes{grid-template-columns:1.1fr 1fr;gap:26px}
     #courbe{height:520px}
   }
+  .boutons{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+  .btn{appearance:none;cursor:pointer;font:inherit;font-size:14px;font-weight:650;
+    padding:11px 15px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(255,255,255,.07);color:var(--txt);transition:.12s}
+  .btn:hover{background:rgba(255,255,255,.13)}
+  .btn:active{transform:translateY(1px)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn.or{background:linear-gradient(145deg,#ffdc73,#dc8c1a);color:#2a1c00;border-color:#0000}
+  .btn.vert{background:#27d08a22;border-color:#27d08a66;color:#6ff0bb}
+  .btn.rouge{background:#ff5d5d1f;border-color:#ff5d5d66;color:#ff9b9b}
+  .btn.mini{padding:7px 11px;font-size:13px;border-radius:10px}
+  .msg{margin-top:10px;font-size:13.5px;min-height:18px}
+  .msg.ok{color:#6ff0bb} .msg.ko{color:#ff9b9b}
+  .reg{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));margin-top:12px}
+  .reg .bloc{padding:13px 14px;border-radius:13px;background:rgba(0,0,0,.26);border:1px solid var(--line)}
+  .choix{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .choix button{flex:1;min-width:58px;appearance:none;cursor:pointer;font:inherit;font-size:13.5px;
+    font-weight:650;padding:9px 6px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--txt)}
+  .choix button.actif{background:linear-gradient(145deg,#ffdc73,#dc8c1a);color:#2a1c00;border-color:#0000}
+  .inter{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;
+    border-bottom:1px solid var(--line)}
+  .inter:last-child{border-bottom:0}
+  .inter b{font-weight:600;font-size:14px}
+  .bascule{position:relative;width:46px;height:27px;border-radius:14px;flex:0 0 auto;cursor:pointer;
+    background:rgba(255,255,255,.14);border:1px solid var(--line);transition:.15s}
+  .bascule.on{background:linear-gradient(145deg,#ffdc73,#dc8c1a);border-color:#0000}
+  .bascule i{position:absolute;top:2.5px;left:3px;width:20px;height:20px;border-radius:50%;
+    background:#fff;transition:.15s}
+  .bascule.on i{left:22px}
+  .tact{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:12px 0;border-bottom:1px solid var(--line)}
+  .tact:last-child{border-bottom:0}
+  .tact small{display:block;opacity:.68;margin-top:3px}
+  .tact .lab{display:inline}
+  .posLigne{padding:12px 0;border-bottom:1px solid var(--line)}
+  .posLigne:last-child{border-bottom:0}
   .membre{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
   .membre:last-child{border:0}.membre small{display:block;color:var(--sub);font-size:11.5px;margin-top:2px}
 </style>
@@ -127,16 +164,26 @@
    </div>
    <div class="col">
   <div class="card" id="posCard">
-    <div class="lab">Position ouverte</div>
+    <div class="lab">Positions ouvertes</div>
     <div id="posVide" class="note" style="margin-top:6px">Aucune position en ce moment.</div>
-    <div class="pos" id="posDet" style="display:none">
-      <div><div class="lab">Sens</div><b id="pSens">—</b></div>
-      <div><div class="lab">Entrée</div><b class="mono" id="pEntree">—</b></div>
-      <div><div class="lab">Gain latent</div><b class="mono" id="pPnl">—</b></div>
-      <div><div class="lab">Stop-loss</div><b class="mono r" id="pSl">—</b></div>
-      <div><div class="lab">Objectif</div><b class="mono g" id="pTp">—</b></div>
-      <div><div class="lab">Taille</div><b id="pConf">—</b></div>
+    <div id="positions"></div>
+  </div>
+
+  <div class="card">
+    <div class="lab">Commandes</div>
+    <div class="boutons">
+      <button class="btn" id="bPause">—</button>
+      <button class="btn vert" id="bSecu">Sécuriser les gains</button>
+      <button class="btn rouge" id="bTout">Tout fermer</button>
     </div>
+    <div class="msg" id="cmdMsg"></div>
+  </div>
+
+  <div class="card" id="tactCard" style="display:none">
+    <div class="lab">Lancer un trade maintenant</div>
+    <div class="note" style="margin-top:4px">Sans attendre la fin de la bougie. Même stop, même objectif, même taille que la tactique.</div>
+    <div id="tactiques"></div>
+    <div class="msg" id="tactMsg"></div>
   </div>
 
   <div class="card" id="equipeCard" style="display:none">
@@ -151,8 +198,89 @@
     <tbody id="trades"></tbody></table>
   </div>
 
-  <div class="card"><div class="lab">Robot</div><div class="note">Réglage (30 min / 1 h / 4 h) et pause depuis l'app iPhone BillyGold. Stop-loss et objectif posés chez le courtier, risque 1 % par trade.</div></div>
    </div>
+  </div>
+
+  <div class="card" id="regCard">
+    <div class="lab">Réglages du robot</div>
+    <div class="reg">
+      <div class="bloc">
+        <div class="lab">Échéance</div>
+        <div class="choix" data-reg="echeance">
+          <button data-v="M30">30 min</button><button data-v="H1">1 h</button><button data-v="H4">4 h</button>
+        </div>
+      </div>
+      <div class="bloc">
+        <div class="lab">Mode</div>
+        <div class="choix" data-reg="mode">
+          <button data-v="equipe">Équipe</button><button data-v="simple">Simple</button>
+        </div>
+      </div>
+      <div class="bloc">
+        <div class="lab">Risque par trade</div>
+        <div class="choix" data-reg="risque_pct">
+          <button data-v="0.5">0,5 %</button><button data-v="1">1 %</button><button data-v="2">2 %</button>
+        </div>
+      </div>
+      <div class="bloc">
+        <div class="lab">Perte max par jour</div>
+        <div class="choix" data-reg="perte_max_jour_pct">
+          <button data-v="2">2 %</button><button data-v="3">3 %</button><button data-v="5">5 %</button>
+        </div>
+      </div>
+      <div class="bloc">
+        <div class="lab">Pause avant une annonce</div>
+        <div class="choix" data-reg="annonces_minutes">
+          <button data-v="15">15 min</button><button data-v="30">30 min</button><button data-v="60">60 min</button>
+        </div>
+      </div>
+      <div class="bloc">
+        <div class="lab">Encaisser à partir de</div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:9px">
+          <input id="secuEuros" type="number" min="0" max="10000" step="1"
+            style="flex:1;min-width:0;font:inherit;font-size:15px;padding:9px 11px;border-radius:10px;
+            border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--txt)">
+          <button class="btn mini or" id="bSecuEuros">OK</button>
+        </div>
+        <div class="note" style="margin-top:6px">0 = règle coupée</div>
+      </div>
+      <div class="bloc">
+        <div class="lab">Heures de trading</div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:9px">
+          <input id="hDebut" type="number" min="0" max="23" step="1" style="width:62px;font:inherit;padding:9px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--txt)">
+          <span class="lab">à</span>
+          <input id="hFin" type="number" min="0" max="24" step="1" style="width:62px;font:inherit;padding:9px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--txt)">
+          <button class="btn mini or" id="bHoraires">OK</button>
+        </div>
+      </div>
+      <div class="bloc">
+        <div class="inter"><b>Robot en marche</b><div class="bascule" data-inter="actif"><i></i></div></div>
+        <div class="inter"><b>Pause pendant les annonces</b><div class="bascule" data-inter="pause_annonces"><i></i></div></div>
+        <div class="inter"><b>Heures de trading</b><div class="bascule" data-inter="horaires_actif"><i></i></div></div>
+        <div class="inter"><b>Sécuriser les gains</b><div class="bascule" data-inter="securiser"><i></i></div></div>
+        <div class="inter"><b>Alertes</b><div class="bascule" data-inter="alertes"><i></i></div></div>
+        <div class="inter"><b>Résumés</b><div class="bascule" data-inter="resumes"><i></i></div></div>
+      </div>
+    </div>
+    <div class="msg" id="regMsg"></div>
+    <div class="note" style="margin-top:10px">Stop-loss et objectif sont posés chez le courtier. Les mêmes réglages s'appliquent depuis l'app iPhone.</div>
+  </div>
+
+  <div class="card" id="plafCard" style="display:none">
+    <div class="lab" style="color:#ff9b9b">Plafonds — compte réel</div>
+    <div class="note" style="margin-top:4px">Le robot refuse tout trade qui dépasse l'un de ces plafonds.</div>
+    <div class="reg">
+      <div class="bloc"><div class="lab">Perte max par trade (€)</div>
+        <input id="plTrade" type="number" min="0.5" max="10000" step="0.5" style="width:100%;margin-top:9px;font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--txt)"></div>
+      <div class="bloc"><div class="lab">Perte max par jour (€)</div>
+        <input id="plJour" type="number" min="1" max="50000" step="1" style="width:100%;margin-top:9px;font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--txt)"></div>
+      <div class="bloc"><div class="lab">Lot maximum</div>
+        <input id="plLot" type="number" min="0.01" max="50" step="0.01" style="width:100%;margin-top:9px;font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--txt)"></div>
+      <div class="bloc"><div class="lab">Part max du capital (%)</div>
+        <input id="plPart" type="number" min="1" max="100" step="0.5" style="width:100%;margin-top:9px;font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--txt)"></div>
+    </div>
+    <div class="boutons"><button class="btn or" id="bPlafonds">Enregistrer les plafonds</button></div>
+    <div class="msg" id="plafMsg"></div>
   </div>
 
 <script>
@@ -228,16 +356,10 @@ async function charge(){
     $('dd').textContent=(e.drawdown||0)+' %';
     $('nb').textContent=(e.trades||[]).length;
     courbe(e.courbe);
-    const p=e.position||(e.positions||[])[0];
-    if(p){
-      $('posVide').style.display='none'; $('posDet').style.display='grid';
-      $('pSens').textContent=p.sens===1?'ACHAT':'VENTE'; $('pSens').className=p.sens===1?'g':'r';
-      $('pEntree').textContent=Number(p.entree).toFixed(2);
-      const pnl=p.profit||0;
-      $('pPnl').textContent=eur(pnl); $('pPnl').className='mono '+(pnl>=0?'g':'r');
-      $('pSl').textContent=Number(p.sl).toFixed(2); $('pTp').textContent=p.tp?Number(p.tp).toFixed(2):'stop suiveur';
-      $('pConf').textContent=p.taille+' lot';
-    }else{$('posVide').style.display='block'; $('posDet').style.display='none';}
+    ETAT=e;
+    peindrePositions(e);
+    peindreReglages(e);
+    peindreTactiques(e);
     $('trades').innerHTML=(e.trades||[]).slice(0,12).map(t=>
       `<tr><td class="${t.sens==='ACHAT'?'g':'r'}">${t.sens}</td><td class="mono">${t.entree}</td>`+
       `<td class="mono">${t.sortie}</td><td class="mono ${t.pnl>=0?'g':'r'}">${eur(t.pnl)}</td>`+
@@ -246,6 +368,180 @@ async function charge(){
     $('maj').textContent='Mis à jour à '+d.toLocaleTimeString('fr-FR')+' · actualisation auto';
   }catch(err){$('maj').textContent='Erreur de chargement.';}
 }
+
+// ---------------------------------------------------------------------
+//  Pilotage : tout ce que fait l'app iPhone se fait aussi depuis ici.
+//  Le serveur expose deja tout (POST /api/commande et /api/reglages) ;
+//  il ne manquait que les boutons.
+// ---------------------------------------------------------------------
+let ETAT = {}, REG = {}, occupe = false;
+
+function dit(id, texte, ok){
+  const m = $(id); if(!m) return;
+  m.textContent = texte; m.className = 'msg ' + (ok ? 'ok' : 'ko');
+  clearTimeout(m._t); m._t = setTimeout(()=>{ m.textContent=''; }, 9000);
+}
+
+async function poste(route, corps, idMsg){
+  if(occupe) return null;
+  occupe = true;
+  document.querySelectorAll('.btn').forEach(b=>b.disabled=true);
+  try{
+    const r = await fetch(route, {method:'POST', headers:{'Content-Type':'application/json'},
+                                  body: JSON.stringify(Object.assign({marche:M}, corps))});
+    const j = await r.json();
+    if(idMsg){
+      // Le serveur distingue « envoye » de « fait » : on ne dit jamais
+      // qu'une chose a eu lieu quand il n'a pas confirme.
+      const texte = j.message || (j.ok===false ? 'Refuse.' : 'Fait.');
+      dit(idMsg, texte, j.ok !== false && j.fait !== false);
+    }
+    charge();
+    return j;
+  }catch(e){
+    if(idMsg) dit(idMsg, "Le serveur n'a pas repondu.", false);
+    return null;
+  }finally{
+    occupe = false;
+    document.querySelectorAll('.btn').forEach(b=>b.disabled=false);
+  }
+}
+
+const cmd = (action, extra, idMsg)=> poste('api/commande', Object.assign({action}, extra||{}), idMsg||'cmdMsg');
+const regle = (champs)=> poste('api/reglages', champs, 'regMsg');
+
+// ---- positions, avec leurs boutons ----
+function peindrePositions(e){
+  const liste = e.positions || (e.position ? [e.position] : []);
+  const box = $('positions');
+  $('posVide').style.display = liste.length ? 'none' : 'block';
+  if(!liste.length){ box.innerHTML=''; return; }
+  box.innerHTML = liste.map(p=>{
+    const pnl = p.profit || 0, achat = p.sens === 1;
+    const tk = p.ticket != null ? String(p.ticket) : '';
+    return '<div class="posLigne">'+
+      '<div class="pos">'+
+        '<div><div class="lab">Sens</div><b class="'+(achat?'g':'r')+'">'+(achat?'ACHAT':'VENTE')+'</b></div>'+
+        '<div><div class="lab">Entree</div><b class="mono">'+Number(p.entree).toFixed(2)+'</b></div>'+
+        '<div><div class="lab">Gain latent</div><b class="mono '+(pnl>=0?'g':'r')+'">'+eur(pnl)+'</b></div>'+
+        '<div><div class="lab">Stop-loss</div><b class="mono r">'+Number(p.sl||0).toFixed(2)+'</b></div>'+
+        '<div><div class="lab">Objectif</div><b class="mono g">'+(p.tp?Number(p.tp).toFixed(2):'stop suiveur')+'</b></div>'+
+        '<div><div class="lab">Taille</div><b>'+p.taille+' lot</b></div>'+
+      '</div>'+
+      '<div class="boutons">'+
+        '<button class="btn mini" data-pos="stop_entree" data-tk="'+tk+'">Stop a l\'entree</button>'+
+        '<button class="btn mini" data-pos="moitie" data-tk="'+tk+'">Encaisser la moitie</button>'+
+        '<button class="btn mini rouge" data-pos="fermer" data-tk="'+tk+'">Fermer</button>'+
+      '</div></div>';
+  }).join('');
+}
+
+document.addEventListener('click', ev=>{
+  const b = ev.target.closest('[data-pos]'); if(!b) return;
+  const a = b.dataset.pos, tk = b.dataset.tk ? Number(b.dataset.tk) : undefined;
+  if(a === 'fermer' && !confirm('Fermer cette position maintenant ?')) return;
+  cmd(a, {ticket: tk});
+});
+
+// ---- commandes generales ----
+$('bPause').addEventListener('click', ()=>{
+  const enMarche = REG.actif !== false;
+  regle({actif: !enMarche});
+});
+$('bSecu').addEventListener('click', ()=> cmd('securiser_maintenant'));
+$('bTout').addEventListener('click', ()=>{
+  // Fermer tout engage de l'argent : jamais sur un seul clic.
+  if(confirm('Fermer TOUTES les positions ouvertes maintenant ?')) cmd('fermer_tout');
+});
+
+// ---- lancer un trade sous chaque tactique ----
+function peindreTactiques(e){
+  const sym = M === 'btc' ? 'BTCUSD' : 'XAUUSD';
+  const m = (e.marches || {})[sym] || {};
+  const eq = ((m.conditions || {}).equipe) || [];
+  const card = $('tactCard');
+  if(!eq.length){ card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  $('tactiques').innerHTML = eq.map(x=>
+    '<div class="tact"><div><b>'+x.nom+'</b> <span class="lab">'+
+      (x.echeance==='D1'?'1 jour':x.echeance==='H4'?'4 h':(x.echeance||''))+'</span>'+
+      '<small>'+(x.position?'en position':(x.si_maintenant==='RIEN'?'attend':(x.si_maintenant||'')))+'</small></div>'+
+    '<div class="boutons" style="margin:0">'+
+      '<button class="btn mini vert" data-lance="ACHAT" data-t="'+x.id+'" data-s="'+sym+'">Achat</button>'+
+      '<button class="btn mini rouge" data-lance="VENTE" data-t="'+x.id+'" data-s="'+sym+'">Vente</button>'+
+    '</div></div>').join('');
+}
+
+document.addEventListener('click', ev=>{
+  const b = ev.target.closest('[data-lance]'); if(!b) return;
+  const sens = b.dataset.lance;
+  if(!confirm('Lancer un '+sens+' maintenant sur '+b.dataset.s+' ?\n\nCela ouvre une position tout de suite.')) return;
+  poste('api/commande', {action:'lancer', sens, tactique:b.dataset.t, symbole:b.dataset.s}, 'tactMsg');
+});
+
+// ---- reglages ----
+document.addEventListener('click', ev=>{
+  const b = ev.target.closest('.choix button'); if(!b) return;
+  const champ = b.parentNode.dataset.reg, v = b.dataset.v;
+  regle({[champ]: (champ==='echeance'||champ==='mode') ? v : Number(v)});
+});
+
+document.addEventListener('click', ev=>{
+  const t = ev.target.closest('.bascule'); if(!t) return;
+  const champ = t.dataset.inter;
+  const on = !t.classList.contains('on');
+  if(champ === 'horaires_actif'){
+    const h = REG.horaires || {debut:8, fin:22};
+    regle({horaires:{actif:on, debut:h.debut, fin:h.fin}});
+  }else{
+    regle({[champ]: on});
+  }
+});
+
+$('bSecuEuros').addEventListener('click', ()=>{
+  const v = parseFloat($('secuEuros').value);
+  if(isNaN(v) || v < 0) return dit('regMsg', 'Entre un montant en euros (0 pour couper).', false);
+  regle({securiser_euros: v});
+});
+
+$('bHoraires').addEventListener('click', ()=>{
+  const d = parseInt($('hDebut').value, 10), f = parseInt($('hFin').value, 10);
+  if(isNaN(d) || isNaN(f)) return dit('regMsg', 'Entre une heure de debut et une de fin.', false);
+  regle({horaires:{actif: (REG.horaires||{}).actif !== false, debut:d, fin:f}});
+});
+
+$('bPlafonds').addEventListener('click', ()=>{
+  const n = id => parseFloat($(id).value);
+  const pl = {perte_max_trade:n('plTrade'), perte_max_jour:n('plJour'),
+              lot_max:n('plLot'), part_max_pct:n('plPart')};
+  if(Object.values(pl).some(isNaN)) return dit('plafMsg', 'Remplis les quatre plafonds.', false);
+  poste('api/reglages', {plafonds: pl}, 'plafMsg');
+});
+
+function peindreReglages(e){
+  const r = REG = e.reglages || {};
+  document.querySelectorAll('.choix').forEach(c=>{
+    const v = r[c.dataset.reg];
+    c.querySelectorAll('button').forEach(b=>
+      b.classList.toggle('actif', String(b.dataset.v) === String(v)));
+  });
+  const vals = {actif: r.actif !== false, pause_annonces: !!r.pause_annonces,
+                horaires_actif: !!(r.horaires||{}).actif, securiser: !!r.securiser,
+                alertes: !!r.alertes, resumes: !!r.resumes};
+  document.querySelectorAll('.bascule').forEach(t=>
+    t.classList.toggle('on', !!vals[t.dataset.inter]));
+  $('bPause').textContent = (r.actif !== false) ? 'Mettre en pause' : 'Reprendre';
+  $('bPause').className = 'btn ' + ((r.actif !== false) ? '' : 'or');
+  // On n'ecrase pas un champ que l'utilisateur est en train de remplir.
+  const maj = (id, v)=>{ const el=$(id); if(el && document.activeElement!==el && v!=null) el.value=v; };
+  maj('secuEuros', r.securiser_euros);
+  maj('hDebut', (r.horaires||{}).debut); maj('hFin', (r.horaires||{}).fin);
+  const reel = !!e.reel, pl = r.plafonds || {};
+  $('plafCard').style.display = reel ? 'block' : 'none';
+  if(reel){ maj('plTrade', pl.perte_max_trade); maj('plJour', pl.perte_max_jour);
+            maj('plLot', pl.lot_max); maj('plPart', pl.part_max_pct); }
+}
+
 choisir(M); setInterval(charge,20000);
 </script>
 </body>

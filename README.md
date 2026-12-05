@@ -80,6 +80,37 @@ sa confiance, le solde, le gain, la **perte maximale traversée**, la courbe, la
 position ouverte avec son stop et son objectif, et les derniers trades avec
 leur motif de sortie.
 
+### Tu pilotes le robot depuis la page — tout, pas seulement le regarder
+
+| Sur chaque position | Commandes | Sous chaque tactique |
+|---|---|---|
+| mettre le **stop à l'entrée** | **mettre en pause** / reprendre le robot | lancer un **achat** maintenant |
+| **encaisser la moitié** | **sécuriser** les positions en gain | lancer une **vente** maintenant |
+| **fermer** la position | **tout fermer** | |
+
+Et les réglages, qui s'appliquent tout de suite :
+
+- **échéance** 30 min / 1 h / 4 h, **mode** équipe ou simple
+- **risque par trade** 0,5 / 1 / 2 %, **perte max par jour** 2 / 3 / 5 %
+- **pause avant une annonce** 15 / 30 / 60 min
+- **encaisser à partir de** X € (0 coupe la règle)
+- **heures de trading** (de telle heure à telle heure)
+- interrupteurs : robot en marche, pause pendant les annonces, horaires,
+  sécuriser les gains, alertes, résumés
+- sur un **compte réel**, les quatre plafonds : perte max par trade, perte max
+  par jour, lot maximum, part maximum du capital
+
+> [!NOTE]
+> Ce sont exactement les commandes de l'app iPhone : les deux versions parlent
+> au même robot, par la même API (`POST /api/commande` et `POST /api/reglages`).
+> Ce que tu changes d'un côté est pris en compte de l'autre.
+
+> [!WARNING]
+> **Fermer tout** et **lancer un trade** demandent une confirmation : ces deux-là
+> engagent de l'argent tout de suite. Le tableau de bord ne dit jamais qu'une
+> commande a été exécutée tant que le robot ne l'a pas confirmé — s'il ne
+> répond pas, il affiche « commande envoyée », pas « fait ».
+
 | | PC (Windows) | iPhone |
 |---|---|---|
 | **Installation** | `CONSTRUIRE.bat` → `BillyGold.exe` | app native, ou la page web depuis Safari |
