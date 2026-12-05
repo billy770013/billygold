@@ -233,20 +233,27 @@ Tout est dans **[INSTALLATION.md](INSTALLATION.md)**. L'ordre compte :
 
 ## 🖥️ Installer
 
-Ouvre le dossier **`version-pc`** et double-clique **`CONSTRUIRE.bat`**. Il
-vérifie Python, installe ce qu'il faut, et fabrique **`BillyGold.exe`** à côté.
-Compte une à trois minutes.
+Ouvre le dossier **`version-pc`** et double-clique **`LANCER.bat`**.
 
-Ensuite, `BillyGold.exe` démarre le robot et ouvre le tableau de bord dans ton
-navigateur, sur `http://127.0.0.1:8772`. Tout reste sur ta machine : le serveur
-écoute sur `127.0.0.1`, c'est-à-dire toi et personne d'autre.
+C'est tout. Le tableau de bord s'ouvre dans ton navigateur, sur
+`http://127.0.0.1:8772`. Tout reste sur ta machine : le serveur écoute sur
+`127.0.0.1`, c'est-à-dire toi et personne d'autre.
+
+| Fichier | Quand |
+|---|---|
+| **`LANCER.bat`** | **commence par là** — démarre tout de suite, ne crée aucun exe |
+| `LANCER-POUR-IPHONE.bat` | pareil, mais joignable depuis ton iPhone par le Wi-Fi |
+| `CONSTRUIRE.bat` | fabrique `BillyGold.exe`, si tu veux une icône à double-cliquer |
 
 > [!NOTE]
-> **Pourquoi un `.bat` et pas un `.exe` tout prêt à télécharger ?**
-> Parce qu'un exe téléchargé, personne ne peut savoir ce qu'il contient — et
-> les antivirus s'en méfient à juste titre. Ici tu lis tout avant de lancer
-> quoi que ce soit : `CONSTRUIRE.bat`, `lanceur.py`, `robot/`. Tu modifies ce
-> que tu veux. Et c'est **ta** machine qui fabrique **ton** exe.
+> **Pourquoi aucun `.exe` à télécharger ?** Parce qu'un exe téléchargé,
+> personne ne peut savoir ce qu'il contient — et les antivirus s'en méfient à
+> juste titre. Ici tu lis tout avant de lancer quoi que ce soit, et c'est ta
+> machine qui fabrique ton exe, si tu en veux un.
+>
+> Et si tu en fabriques un : **ton antivirus peut le supprimer tout seul**.
+> C'est arrivé pendant nos essais. Les exe PyInstaller sont des faux positifs
+> classiques. `LANCER.bat` évite complètement le problème.
 
 Tu peux aussi t'en passer complètement :
 

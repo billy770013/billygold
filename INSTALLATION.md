@@ -27,27 +27,45 @@ Deux versions, deux chapitres. Prends celui qui te concerne.
 > bas de la première fenêtre. C'est la case que tout le monde oublie, et sans
 > elle rien ne marchera.
 
-### En trois étapes
+### Le plus simple : deux clics
 
 **1.** Ouvre le dossier `version-pc`.
 
-**2.** Double-clique **`CONSTRUIRE.bat`**.
+**2.** Double-clique **`LANCER.bat`**.
 
-Il vérifie Python, installe ce qu'il faut, et fabrique `BillyGold.exe`.
-Compte une à trois minutes la première fois. Une fenêtre noire s'affiche :
-c'est normal, laisse-la travailler.
+C'est tout. Le tableau de bord s'ouvre dans ton navigateur, sur
+`http://127.0.0.1:8772`. Rien n'est installé à part les dépendances Python,
+et **aucun fichier `.exe` n'est créé** — donc aucun antivirus ne s'en mêlera.
 
-**3.** Double-clique **`BillyGold.exe`**.
+Pour arrêter : ferme la fenêtre noire.
 
-Le tableau de bord s'ouvre tout seul dans ton navigateur, sur
-`http://127.0.0.1:8772`.
+### Les trois lanceurs
 
-> **Pourquoi pas un `.exe` déjà prêt à télécharger ?** Parce qu'un exécutable
-> téléchargé, personne ne peut savoir ce qu'il contient, et les antivirus s'en
-> méfient à juste titre. Ici tu lis tout avant de lancer quoi que ce soit, et
-> c'est ta machine qui fabrique ton exe.
+| Fichier | Quand l'utiliser |
+|---|---|
+| **`LANCER.bat`** | **Commence par celui-là.** Démarre tout de suite |
+| `LANCER-POUR-IPHONE.bat` | Pareil, mais joignable depuis ton iPhone (voir plus bas) |
+| `CONSTRUIRE.bat` | Fabrique `BillyGold.exe`, si tu veux une icône à double-cliquer |
 
-### Sans passer par l'exe
+### Si tu veux quand même un `.exe`
+
+Double-clique **`CONSTRUIRE.bat`** : il fabrique `BillyGold.exe` à côté, en
+une à trois minutes.
+
+> [!WARNING]
+> **Ton antivirus risque de supprimer cet exe.** C'est arrivé pendant nos
+> essais, sur une machine ordinaire. Les exécutables fabriqués par PyInstaller
+> déclenchent beaucoup de faux positifs : l'antivirus ne reconnaît pas le
+> programme, pas son contenu. Si l'exe disparaît tout seul après sa
+> construction, c'est ça — utilise `LANCER.bat`, qui ne crée aucun exe et fait
+> exactement la même chose.
+
+> **Pourquoi aucun `.exe` n'est distribué sur GitHub ?** Parce qu'un
+> exécutable téléchargé, personne ne peut savoir ce qu'il contient, et les
+> antivirus s'en méfient à juste titre. Ici tu lis tout avant de lancer quoi
+> que ce soit, et c'est ta machine qui fabrique ton exe.
+
+### En ligne de commande
 
 ```
 cd version-pc
@@ -99,13 +117,9 @@ Ouvre `App/Secret.swift` et mets l'adresse de ton serveur.
 
 #### 🏠 Tu n'as pas de serveur en ligne ? Tu n'en as pas besoin.
 
-Ton PC fera le serveur. Lance la version PC en autorisant le réseau local :
-
-```bat
-cd version-pc
-set BG_RESEAU=1
-python lanceur.py
-```
+Ton PC fera le serveur. Double-clique **`LANCER-POUR-IPHONE.bat`** dans
+`version-pc`. (En ligne de commande : `set BG_RESEAU=1` puis
+`python lanceur.py`.)
 
 Le PC affiche alors son adresse :
 
@@ -205,7 +219,8 @@ Quand tu es d'accord avec lui, passe à `"confirmation"`, puis à `"auto"`.
 | L'iPhone ne joint pas le PC | `BG_RESEAU=1` oublié, pare-feu Windows, ou les deux ne sont pas sur le même Wi-Fi |
 | MT5 : « ce n'est pas un compte démo » | C'est voulu. Mets `COMPTE_REEL = True` **seulement** si tu sais ce que tu fais |
 | MT5 : rien ne part | `MODE` est sur `"dry"`, et « Autoriser le trading automatique » doit être coché dans MT5 |
-| L'antivirus bloque l'exe | Il se méfie des exe fabriqués par PyInstaller. C'est **ton** exe, construit sur **ta** machine, à partir du code que tu peux lire |
+| **L'exe disparaît après sa construction** | L'antivirus l'a supprimé : faux positif classique de PyInstaller, vu pendant nos essais. Utilise **`LANCER.bat`**, qui ne crée aucun exe |
+| L'antivirus bloque l'exe | Même chose. C'est **ton** exe, construit sur **ta** machine, à partir du code que tu peux lire. `LANCER.bat` évite le problème |
 
 Toujours bloqué ? Ouvre une issue avec le **message d'erreur complet**, ta
 version de Python et ton système. Jamais d'identifiant ni de mot de passe dans
