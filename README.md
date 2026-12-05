@@ -11,14 +11,14 @@
 
 <p align="center">
   <b>BillyGold</b> est un robot de trading sur <b>l'or</b>, <b>l'argent</b> et <b>le bitcoin</b>.<br>
-  Il vient avec son laboratoire de tests sur données passées, son compte fictif, et un tableau de bord web.<br>
-  Écrit en Python, sans dépendance lourde.
+  Il vient avec son laboratoire de tests sur données passées, son compte fictif, et un tableau de bord.<br>
+  <b>Deux versions : PC (Windows) et iPhone.</b> Écrit en Python, sans dépendance lourde.
 </p>
 
 <p align="center">
   <a href="#lire-avant-tout">À lire avant tout</a> ·
   <a href="#en-bref">En bref</a> ·
-  <a href="#tableau-de-bord">Tableau de bord</a> ·
+  <a href="#tableau-de-bord">Les 2 versions</a> ·
   <a href="#comment-il-decide">Comment il décide</a> ·
   <a href="#garde-fous">Garde-fous</a> ·
   <a href="#demarrer">Démarrer</a> ·
@@ -50,20 +50,47 @@
 - **Les pertes d'abord** : stop-loss et objectifs en multiples d'ATR, mise à l'équilibre, encaissement partiel, perte maximale par jour, pause automatique pendant les annonces économiques.
 - **Un vrai laboratoire** : rejoue une stratégie sur des années, sort rendement, perte maximale, nombre de trades et facteur de profit.
 - **Un compte fictif** avant le vrai : `robot/papier.py` suit la stratégie en direct sans toucher au marché.
-- **Tableau de bord web** et page iPhone, en français.
+- **Deux versions** : PC (Windows, deux colonnes) et iPhone (une colonne). Même robot, même page, en français.
 - **Sans abonnement, sans paiement, sans télémétrie.** Tout compte créé a accès à tout.
 
 <a name="tableau-de-bord"></a>
 
-## 📊 Le tableau de bord
+## 📊 Les deux versions
+
+Le même robot, la même page, deux mises en page. Ce n'est pas une page de
+téléphone affichée en grand : au-delà de 1100 px, le tableau de bord passe en
+**deux colonnes** et se sert de la largeur de l'écran.
+
+### 🖥️ Sur PC — deux colonnes, plein écran
 
 <p align="center">
-  <img src="docs/images/tableau-de-bord.png" alt="Tableau de bord BillyGold : cours en direct, signal et confiance, solde et gain, courbe, position ouverte et derniers trades" width="92%">
+  <img src="docs/images/vue-pc.png" alt="BillyGold sur PC : deux colonnes, cours et compte à gauche avec une grande courbe, position ouverte et derniers trades à droite" width="100%">
+</p>
+
+### 📱 Sur iPhone — une colonne
+
+<p align="center">
+  <img src="docs/images/vue-iphone.png" alt="BillyGold sur iPhone : une seule colonne, cartes empilées" width="270">
 </p>
 
 <p align="center"><i>Chiffres de démonstration. Le tableau de bord affiche le compte que tu branches.</i></p>
 
-D'un coup d'œil : le cours en direct, le signal du moment et sa confiance, le solde, le gain, la **perte maximale traversée**, la courbe, la position ouverte avec son stop et son objectif, et les derniers trades avec leur motif de sortie.
+D'un coup d'œil, dans les deux cas : le cours en direct, le signal du moment et
+sa confiance, le solde, le gain, la **perte maximale traversée**, la courbe, la
+position ouverte avec son stop et son objectif, et les derniers trades avec
+leur motif de sortie.
+
+| | PC (Windows) | iPhone |
+|---|---|---|
+| **Installation** | `CONSTRUIRE.bat` → `BillyGold.exe` | app native, ou la page web depuis Safari |
+| **Mise en page** | deux colonnes, grande courbe | une colonne, cartes empilées |
+| **Le robot tourne** | sur ce PC | sur le PC ou le serveur auquel l'app se connecte |
+| **MetaTrader 5** | sur la même machine | à distance |
+
+> [!NOTE]
+> **MetaTrader 5 ne tourne que sous Windows.** C'est pour ça que la version PC
+> est la plus directe : le robot, le pont MT5 et le tableau de bord sont sur la
+> même machine. L'iPhone, lui, affiche un robot qui tourne ailleurs.
 
 <a name="comment-il-decide"></a>
 

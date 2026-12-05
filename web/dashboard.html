@@ -42,6 +42,44 @@
   .onglets button{border:0;border-radius:12px;padding:11px;font:inherit;font-weight:800;font-size:15px;color:var(--sub);background:transparent;cursor:pointer}
   .onglets button.actif{background:linear-gradient(145deg,#ffdc73,#dc8c1a);color:#2a1c00;box-shadow:0 4px 14px rgba(255,199,74,.35)}
   .onglets button[data-m="btc"].actif{background:linear-gradient(145deg,#ffb347,#f7931a);color:#2a1300}
+
+  /* ---- Version PC ----------------------------------------------------
+     En dessous de 1100 px rien ne change : c'est la mise en page telephone,
+     celle que sert aussi l'app iPhone. Au-dela, l'ecran est large et une
+     colonne de 860 px au milieu d'un 27 pouces ne ressemble a rien : on
+     passe a deux colonnes et on se sert de la place. */
+  @media (min-width:1100px){
+    body{max-width:1560px;padding:30px 36px 44px}
+    .top{gap:16px;margin-bottom:10px}
+    .top .logo{width:52px;height:52px;border-radius:15px;font-size:25px}
+    .top h1{font-size:34px}
+    .onglets{max-width:430px;margin:12px 0 6px}
+    .maj{margin-bottom:18px}
+    body{min-height:100vh;
+      background:radial-gradient(85% 70% at 50% 128%,#ffdb7a 0%,#f9a829 13%,#c0640e 27%,#6d360a 46%,#2e1706 68%,#0d0803 100%) fixed}
+    .colonnes{display:grid;grid-template-columns:1.12fr 1fr;gap:22px;
+      align-items:start}
+    .col{display:flex;flex-direction:column;gap:22px}
+    /* La courbe est l'element principal, mais plafonnee : laissee libre de
+       s'etirer sur la hauteur de l'ecran, elle se deforme et ecrase le
+       reste. 320 px suffisent a lire la tendance. */
+    #courbe{height:430px}
+    .card{padding:28px 30px;border-radius:22px;margin:0}
+    .big{font-size:44px}
+    .lab{font-size:12.5px;letter-spacing:.09em}
+    /* la courbe respire : c'est elle qu'on regarde en premier */
+    #courbe{height:230px}
+    .pos{grid-template-columns:repeat(3,1fr);gap:20px}
+    .pos b{font-size:19px}
+    table{font-size:15px}
+    table th,table td{padding:13px 8px}
+    #accueil{font-size:15.5px}
+  }
+  @media (min-width:1700px){
+    body{max-width:1760px}
+    .colonnes{grid-template-columns:1.1fr 1fr;gap:26px}
+    #courbe{height:520px}
+  }
   .membre{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
   .membre:last-child{border:0}.membre small{display:block;color:var(--sub);font-size:11.5px;margin-top:2px}
 </style>
@@ -55,6 +93,8 @@
   <div class="onglets"><button data-m="or">🥇 OR</button><button data-m="btc">₿ BTC</button></div>
   <div class="maj" id="maj">Chargement…</div>
 
+  <div class="colonnes">
+   <div class="col">
   <div class="card">
     <div class="grid">
       <div>
@@ -84,6 +124,8 @@
     <div class="note" id="noteCompte">Vraies données du compte démo MetaQuotes. Aucun argent réel.</div>
   </div>
 
+   </div>
+   <div class="col">
   <div class="card" id="posCard">
     <div class="lab">Position ouverte</div>
     <div id="posVide" class="note" style="margin-top:6px">Aucune position en ce moment.</div>
@@ -110,6 +152,8 @@
   </div>
 
   <div class="card"><div class="lab">Robot</div><div class="note">Réglage (30 min / 1 h / 4 h) et pause depuis l'app iPhone BillyGold. Stop-loss et objectif posés chez le courtier, risque 1 % par trade.</div></div>
+   </div>
+  </div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -154,8 +198,8 @@ function premierDemarrage(){
     '</ol>'+
     'Le d\u00e9tail est dans <b>INSTALLATION.md</b>. Lis <b>AVERTISSEMENT.md</b> '+
     'avant de brancher un compte.';
-  const h=document.querySelector('.carte')||document.body;
-  h.parentNode.insertBefore(d,h);
+  const col=document.querySelector('.colonnes');
+  if(col) col.parentNode.insertBefore(d,col); else document.body.appendChild(d);
 }
 async function charge(){
   try{
