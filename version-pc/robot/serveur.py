@@ -5,7 +5,7 @@
 - calendrier des annonces économiques importantes (pause du robot) ;
 - alertes Telegram à chaque ouverture / fermeture de trade ;
 - commandes d'urgence et réglages envoyés par l'app."""
-import gzip, json, os, subprocess, threading, time, urllib.parse, urllib.request
+import gzip, json, os, subprocess, sys, threading, time, urllib.parse, urllib.request
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 PARIS = ZoneInfo("Europe/Paris")
@@ -29,7 +29,13 @@ def page(nom):
 # Un AUTRE compte (15/11/2026, le collègue de Billy) = même code, lancé avec BG_COMPTE=<id> :
 # ses fichiers dans comptes/<id>/, son terminal MT5 + son robot (pont_compte.py), pas de BTC, pas de Telegram à Billy.
 COMPTE_ID = os.environ.get("BG_COMPTE", "")
-DATA = os.path.join(ICI, "comptes", COMPTE_ID) if COMPTE_ID else ICI
+# Version PC (lanceur.py) : un seul utilisateur, MetaTrader 5 installé normalement
+# sur Windows, toutes les données dans version-pc/donnees/ (ignoré par git).
+PC = os.environ.get("BG_PC") == "1"
+DATA = (os.environ.get("BG_DONNEES") or os.path.join(os.path.dirname(ICI), "donnees")) if PC else \
+       (os.path.join(ICI, "comptes", COMPTE_ID) if COMPTE_ID else ICI)
+if PC:
+    os.makedirs(os.path.join(DATA, "bougies"), exist_ok=True)
 def _proprietaire():
     """(port, identifiant du propriétaire) de ce robot, lus dans utilisateurs.json (écrit par passerelle.py)."""
     for ident, u in json.load(open(os.path.join(ICI, "utilisateurs.json")))["utilisateurs"].items():
@@ -41,7 +47,7 @@ PORT, PROPRIETAIRE = (int(os.environ["BG_PORT"]), "") if os.environ.get("BG_PORT
 ETAT = os.path.join(DATA, "etat_mt5.json")
 REGLAGES = os.path.join(DATA, "reglages.json")
 COMMANDES = os.path.join(DATA, "commandes.json")
-ANNONCES = os.path.join(ICI, "annonces.json")          # calendrier commun (rempli par le serveur de Billy)
+ANNONCES = os.path.join(DATA if PC else ICI, "annonces.json")   # calendrier commun
 ALERTES_VUES = os.path.join(DATA, "alertes_vues.json")
 BOUGIES = os.path.join(DATA, "bougies")
 JOURNAL = os.path.join(DATA, "journal.json")
@@ -60,7 +66,7 @@ FICHIERS = {
             "bougies": os.path.join(ICI, "bougies_btc"), "vues": os.path.join(ICI, "alertes_vues_btc.json"),
             "emoji": "₿", "nom": "BillyGold BTC"},
 }
-if COMPTE_ID:   # un seul marché (l'or), pas de BTC
+if COMPTE_ID or PC:   # un seul marché (l'or), pas de BTC
     del FICHIERS["btc"]
 COMPTE_DIR = os.path.join(ICI, "wine11", "drive_c", "Program Files", f"MT5 {COMPTE_ID}") if COMPTE_ID else None
 def F(m):
@@ -77,10 +83,20 @@ def lire(chemin, defaut):
         return defaut
 
 
-def ecrire(chemin, obj):
+def ecrire(chemin, obj, indent=1):
+    """Écriture atomique. Sous Windows, os.replace échoue si quelqu'un lit le
+    fichier au même instant : on réessaie un court moment."""
     tmp = chemin + ".tmp"
-    json.dump(obj, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    os.replace(tmp, chemin)
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=indent)
+    for essai in range(20):
+        try:
+            os.replace(tmp, chemin)
+            return
+        except PermissionError:
+            if essai == 19:
+                raise
+            time.sleep(0.05)
 
 
 # ---------- surveillance de la chaîne MT5 ----------
@@ -133,7 +149,97 @@ def garde_algo(fichier_etat):
     except Exception as ex:
         print("garde algo :", ex, flush=True)
 
+ROBOT_PC = {"proc": None}
+VERROU_ROBOT = threading.RLock()
+
+
+def arreter_robot_pc():
+    """Arrêt en douceur : on ferme le tuyau, le robot s'arrête de lui-même.
+    Puis on force si besoin, arbre de processus compris (l'exe PyInstaller
+    lance un second processus que terminate() ne toucherait pas)."""
+    with VERROU_ROBOT:
+        pr = ROBOT_PC["proc"]
+        ROBOT_PC["proc"] = None
+        if not pr or pr.poll() is not None:
+            return
+        try:
+            pr.stdin.close()
+        except Exception:
+            pass
+        try:
+            pr.wait(8)
+            return
+        except subprocess.TimeoutExpired:
+            pass
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(pr.pid)], capture_output=True)
+        else:
+            pr.kill()
+        try:
+            pr.wait(5)
+        except subprocess.TimeoutExpired:
+            pass
+
+
+def surveiller_pc():
+    """Version PC : le robot (robot_pc.py) tourne dans son propre processus.
+    On le démarre, et on le relance s'il s'arrête — sauf s'il a refusé un
+    compte réel (code 2) ou si MetaTrader5 manque (code 3) : relancer ne
+    changerait rien, on attend qu'un nouveau compte soit saisi."""
+    try:
+        cmd = json.loads(os.environ.get("BG_ROBOT_CMD") or "null")
+    except ValueError:
+        cmd = None
+    cmd = cmd or [sys.executable, os.path.join(ICI, "robot_pc.py")]
+    arret_definitif = {"code": None}
+    plantages = []
+    while True:
+        with VERROU_ROBOT:
+            tour_surveillance(cmd, arret_definitif, plantages)
+        time.sleep(5)
+
+
+def tour_surveillance(cmd, arret_definitif, plantages):
+    if ROBOT_PC.pop("relancer", False):
+        arret_definitif["code"] = None
+        plantages.clear()
+    if True:
+        try:
+            pr = ROBOT_PC["proc"]
+            if pr is not None and pr.poll() is not None:
+                if pr.returncode in (2, 3, 5):
+                    arret_definitif["code"] = pr.returncode
+                elif pr.returncode != 0:
+                    # Un robot qui plante en boucle : on arrête au 3e plantage
+                    # rapide et on le dit à l'écran, au lieu de relancer sans fin.
+                    plantages.append(time.time())
+                    del plantages[:-3]
+                    if len(plantages) == 3 and plantages[-1] - plantages[0] < 120:
+                        arret_definitif["code"] = 4
+                        with open(os.path.join(DATA, "robot.log"), "a", encoding="utf-8") as j:
+                            j.write(time.strftime("%Y-%m-%d %H:%M:%S") + " ROBOT_PLANTE\n")
+                ROBOT_PC["proc"] = None
+            if ROBOT_PC["proc"] is None and arret_definitif["code"] is None:
+                journal = open(os.path.join(DATA, "robot.log"), "a", encoding="utf-8")
+                env = dict(os.environ, BG_DONNEES=DATA, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
+                # stdin=PIPE : le robot surveille ce tuyau. Quand ce serveur s'arrête
+                # (fenêtre fermée, plantage), le tuyau se ferme et le robot s'arrête
+                # aussi. Sans ça il pourrait continuer à trader sans que personne
+                # ne le sache. Il partage aussi la console : la fermer le coupe.
+                try:
+                    ROBOT_PC["proc"] = subprocess.Popen(
+                        cmd, cwd=ICI, env=env, stdin=subprocess.PIPE, stdout=journal, stderr=subprocess.STDOUT)
+                finally:
+                    # Le robot a sa propre copie du fichier : on lâche la nôtre, sinon
+                    # Windows refuse ensuite d'effacer robot.log.
+                    journal.close()
+        except Exception as ex:
+            print("surveillance :", ex, flush=True)
+
+
 def surveiller():
+    if PC:
+        return surveiller_pc()
     if COMPTE_ID:
         return surveiller_compte()
     while True:
@@ -492,6 +598,8 @@ def enregistrer_compte(d):
         return {"ok": False, "message": "Le numéro de compte, c’est seulement des chiffres."}
     if not (4 <= len(mdp) <= 64) or not all(c.isprintable() and c not in "\r\n" for c in mdp + serveur) or len(serveur) > 64:
         return {"ok": False, "message": "Mot de passe ou serveur pas valable."}
+    if PC:
+        return enregistrer_compte_pc(int(login), mdp, serveur, d.get("reel_autorise") is True)
     fic = os.path.join(DATA, "mt5_compte.json")
     ecrire(fic, {"login": int(login), "password": mdp, "server": serveur}); os.chmod(fic, 0o600)
     ini = ("[Common]\r\nLogin=%s\r\nPassword=%s\r\nServer=%s\r\nKeepPrivate=1\r\nNewsEnable=0\r\n[Experts]\r\nAllowLiveTrading=1\r\n"
@@ -516,6 +624,91 @@ def enregistrer_compte(d):
     return {"ok": True, "message": "Compte enregistré. Le robot se connecte (1 à 3 minutes)."}
 
 
+def enregistrer_compte_pc(login, mdp, serveur, reel_autorise):
+    """Écrit le compte dans donnees/mt5_compte.json (jamais dans git), puis
+    relance le robot pour qu'il s'y connecte."""
+    fic = os.path.join(DATA, "mt5_compte.json")
+    with VERROU_ROBOT:
+        arreter_robot_pc()
+        ecrire(fic, {"login": login, "password": mdp, "server": serveur, "reel_autorise": reel_autorise})
+        try:
+            os.chmod(fic, 0o600)
+        except OSError:
+            pass
+        for f in ("memoire_robot.json", "etat_mt5.json", "type_compte.json", "robot.log"):
+            try:
+                os.remove(os.path.join(DATA, f))
+            except OSError:
+                pass
+        ROBOT_PC["relancer"] = True
+    return {"ok": True, "message": "Compte enregistré. Le robot se connecte à MetaTrader 5…"}
+
+
+def oublier_compte_pc():
+    with VERROU_ROBOT:
+        arreter_robot_pc()
+        for f in ("mt5_compte.json", "memoire_robot.json", "etat_mt5.json", "type_compte.json", "robot.log"):
+            try:
+                os.remove(os.path.join(DATA, f))
+            except OSError:
+                pass
+        ROBOT_PC["relancer"] = True
+    return {"ok": True, "message": "Compte retiré."}
+
+
+def erreur_mt5(journal):
+    """Traduit la dernière erreur du robot en mots simples. None si tout va bien."""
+    lignes = [l for l in journal.splitlines() if l.strip()]
+    if any("MT5_ABSENT" in l for l in lignes[-5:]):
+        return {"cause": "paquet", "titre": "Il manque un morceau à Python",
+                "conseil": "Ferme cette fenêtre et relance LANCER.bat : il installera le paquet MetaTrader5. "
+                           "Vérifie que tu as bien Python 64 bits, et une connexion Internet."}
+    if any("ROBOT_PLANTE" in l or "COMPTE_ILLISIBLE" in l for l in lignes[-5:]):
+        return {"cause": "plantage", "titre": "Le robot s'est arrêté sur une erreur",
+                "conseil": "Entre de nouveau ton compte ci-dessous. Si ça recommence, ouvre le fichier "
+                           "version-pc/donnees/robot.log et copie ses dernières lignes dans une issue GitHub "
+                           "(sans ton mot de passe)."}
+    if any("pas un compte démo" in l for l in lignes[-5:]):
+        return {"cause": "reel", "titre": "Ce compte est un compte RÉEL",
+                "conseil": "Le robot refuse l'argent réel par défaut. Utilise un compte démo, "
+                           "ou coche « compte réel » dans le formulaire si tu sais ce que tu fais."}
+    ko = [l for l in lignes if "connexion MT5 impossible" in l]
+    if not ko:
+        return None
+    dernier = ko[-1]
+    if "-6" in dernier or "authoriz" in dernier.lower():
+        return {"cause": "identifiants", "titre": "MetaTrader refuse ton numéro, ton mot de passe ou le serveur",
+                "conseil": "Vérifie les trois cases. Mets le mot de passe PRINCIPAL, pas celui « investisseur ». "
+                           "Attention aux 0 et aux O, et aux majuscules. Un compte démo MetaQuotes expire "
+                           "après 30 jours sans connexion : dans ce cas, crée-en un nouveau."}
+    if any(c in dernier for c in ("-10003", "-10004", "-10005")) or "ipc" in dernier.lower():
+        return {"cause": "terminal", "titre": "MetaTrader 5 ne s'ouvre pas",
+                "conseil": "Installe MetaTrader 5 (metatrader5.com), ouvre-le une fois, puis réessaie. "
+                           "S'il est déjà installé, ferme-le et laisse le robot l'ouvrir."}
+    return {"cause": "autre", "titre": "Connexion à MetaTrader impossible",
+            "conseil": "Vérifie ta connexion Internet et le nom exact du serveur (par exemple MetaQuotes-Demo)."}
+
+
+def etat_mt5_pc():
+    c = lire(os.path.join(DATA, "mt5_compte.json"), None)
+    try:
+        journal = open(os.path.join(DATA, "robot.log"), encoding="utf-8", errors="replace").read()[-4000:]
+        journal = journal.split("robot du compte PC")[-1]
+    except OSError:
+        journal = ""
+    e = lire(ETAT, {})
+    connecte = time.time() - e.get("maj", 0) < 120
+    err = None if connecte else erreur_mt5(journal)
+    t = lire(os.path.join(DATA, "type_compte.json"), {})
+    return {"pc": True, "configure": c is not None,
+            "login": str((c or {}).get("login", "")), "serveur": (c or {}).get("server", ""),
+            "connecte": connecte, "algo": e.get("algo", True) if connecte else None,
+            "reel": bool(t.get("reel")), "reel_autorise": bool((c or {}).get("reel_autorise")),
+            "limites": t.get("limites"), "erreur": err,
+            "refus_reel": bool(err and err["cause"] == "reel"),
+            "connexion_ko": bool(err and err["cause"] != "reel")}
+
+
 def etat_mt5():
     """Pour l'app : le compte MT5 est-il branché ? (refus si compte réel, erreur de connexion)."""
     c = lire(os.path.join(DATA, "mt5_compte.json"), {})
@@ -529,11 +722,44 @@ def etat_mt5():
             "reel": type_compte() == "RÉEL",
             "limites": {**(lire(os.path.join(DATA, "type_compte.json"), {}).get("limites") or {}), **(lire(REGLAGES, {}).get("plafonds") or {})} or None}
 
+def hote_autorise(hote):
+    """Contre le « DNS rebinding » : une page piégée qui se ferait passer pour
+    ce serveur arriverait avec son propre nom de domaine. On n'accepte que
+    localhost ou une adresse IP écrite en chiffres."""
+    h = (hote or "").strip().lower()
+    if h.startswith("["):
+        return True                      # IPv6 littérale
+    h = h.rsplit(":", 1)[0]
+    if h in ("localhost", ""):
+        return True
+    import ipaddress
+    try:
+        ipaddress.ip_address(h)
+        return True
+    except ValueError:
+        return False
+
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def _refuse_si_etranger(self, ecriture):
+        """True (et répond 403) si la requête vient d'un autre site ouvert dans
+        le navigateur. Sans ça, n'importe quelle page web pourrait fermer tes
+        trades ou changer ton compte en visant 127.0.0.1. L'app iPhone n'envoie
+        pas d'en-tête Origin : elle passe."""
+        if not hote_autorise(self.headers.get("Host")):
+            self.send_response(403); self.end_headers(); return True
+        if ecriture:
+            origine = self.headers.get("Origin")
+            if origine and urllib.parse.urlsplit(origine).netloc.lower() != (self.headers.get("Host") or "").lower():
+                self.send_response(403); self.end_headers(); return True
+        return False
+
     def do_GET(self):
+        if self._refuse_si_etranger(False):
+            return
         u = urllib.parse.urlsplit(self.path); p = u.path.rstrip("/")
         q = dict(urllib.parse.parse_qsl(u.query))
         if p in ("", "/dashboard", "/index.html"):
@@ -550,7 +776,9 @@ class H(BaseHTTPRequestHandler):
             data["annonces"] = [e for e in lire(ANNONCES, []) if e["t"] > maintenant - 3600][:12]
             data["journal"] = lire(FX["journal"], [])[:80]
             data["btc_dispo"] = "btc" in FICHIERS
-            if COMPTE_ID:
+            if PC:
+                data["mt5"] = etat_mt5_pc()
+            elif COMPTE_ID:
                 data["mt5"] = etat_mt5()
             return self._json(data)
         if p == "/api/reglages":
@@ -575,7 +803,24 @@ class H(BaseHTTPRequestHandler):
         self.send_response(404); self.end_headers()
 
     def do_POST(self):
+        if self._refuse_si_etranger(True):
+            return
         u = urllib.parse.urlsplit(self.path); p = u.path.rstrip("/")
+        if PC and p in ("/api/compte-mt5", "/api/oublier-compte"):
+            # Le compte MT5 ne se change que depuis le PC lui-même, jamais
+            # depuis un autre appareil du réseau (BG_RESEAU=1).
+            if self.client_address[0] not in ("127.0.0.1", "::1", "::ffff:127.0.0.1"):
+                return self._json({"ok": False, "message": "Le compte MetaTrader 5 se change depuis le PC, pas à distance."})
+            if p == "/api/oublier-compte":
+                return self._json(oublier_compte_pc())
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+                d = json.loads(self.rfile.read(n)) if 0 < n < 4000 else {}
+            except Exception:
+                d = {}
+            if not d:
+                return self._json({"ok": False, "message": "Requête illisible. Recharge la page et réessaie."})
+            return self._json(enregistrer_compte(d))
         if COMPTE_ID and p == "/api/compte-mt5":
             try:
                 n = int(self.headers.get("Content-Length", "0"))
@@ -621,8 +866,6 @@ class H(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     if COMPTE_ID:
         os.makedirs(BOUGIES, exist_ok=True)
-    for f in ((surveiller, alertes, resumes) if COMPTE_ID else (surveiller, calendrier, alertes, resumes)):
-        threading.Thread(target=f, daemon=True).start()
     # Par defaut le serveur n'ecoute que la machine elle-meme : rien ne sort.
     # BG_RESEAU=1 l'ouvre au reseau local, pour que l'iPhone puisse joindre
     # ce PC sans passer par un serveur en ligne. A ne faire que sur un reseau
@@ -638,4 +881,20 @@ if __name__ == "__main__":
             ip = "l'adresse IP de ce PC"
         print(f"Ouvert au reseau local : http://{ip}:{PORT}")
         print("A mettre dans Secret.swift de l'app iPhone (meme Wi-Fi).")
-    ThreadingHTTPServer((hote, PORT), H).serve_forever()
+    # On prend le port AVANT de lancer le robot : si BillyGold tourne déjà, ou
+    # si un autre programme occupe le port, aucun second robot ne démarre.
+    try:
+        serveur_http = ThreadingHTTPServer((hote, PORT), H)
+    except OSError:
+        print(f"\n  Le port {PORT} est déjà pris : BillyGold tourne peut-être déjà,")
+        print("  ou un autre programme l'utilise. Ferme l'autre fenêtre BillyGold,")
+        print("  ou redémarre le PC, puis relance.\n")
+        if PC:
+            try:
+                input("  Appuie sur Entrée pour fermer.")
+            except EOFError:
+                pass
+        sys.exit(1)
+    for f in ((surveiller, alertes, resumes) if COMPTE_ID else (surveiller, calendrier, alertes, resumes)):
+        threading.Thread(target=f, daemon=True).start()
+    serveur_http.serve_forever()

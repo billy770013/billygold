@@ -5,6 +5,17 @@ import strategie as S
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 
+def _config(nom):
+    """Chemin d'un reglage de strategie : a cote du code (production) ou dans
+    ../config (le depot publie). Sans ce repli le robot n'a aucune tactique
+    et ne trade jamais, sans le moindre message d'erreur."""
+    ici = os.path.join(ICI, nom)
+    if os.path.exists(ici):
+        return ici
+    cfg = os.path.join(os.path.dirname(ICI), "config", nom)
+    return cfg if os.path.exists(cfg) else ici
+
+
 # ---------- indicateurs ----------
 def sma(v, n):
     out = [v[0]] * len(v); s = 0.0
@@ -223,7 +234,7 @@ def aplatir(p):
 def equipes():
     """{symbole: {echeance: {"membres": [...], "test": {...}}}} — écrit par choisir_equipe.py."""
     try:
-        return json.load(open(os.path.join(ICI, "equipe.json"), encoding="utf-8"))
+        return json.load(open(_config("equipe.json"), encoding="utf-8"))
     except Exception:
         return {}
 

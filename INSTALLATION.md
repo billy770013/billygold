@@ -20,24 +20,59 @@ Deux versions, deux chapitres. Prends celui qui te concerne.
 
 ### Ce qu'il te faut
 
-**Python.** C'est tout. [python.org/downloads](https://www.python.org/downloads/)
+Deux programmes gratuits, à installer une seule fois :
+
+| | Où le trouver | Attention |
+|---|---|---|
+| **Python** | [python.org/downloads](https://www.python.org/downloads/) | Coche **« Add python.exe to PATH »** |
+| **MetaTrader 5** | [metatrader5.com](https://www.metatrader5.com/fr/download) | Rien de spécial : Suivant, Suivant, Terminer |
 
 > [!IMPORTANT]
 > Pendant l'installation de Python, coche **« Add python.exe to PATH »**, en
 > bas de la première fenêtre. C'est la case que tout le monde oublie, et sans
 > elle rien ne marchera.
 
-### Le plus simple : deux clics
+### Lancer BillyGold
 
 **1.** Ouvre le dossier `version-pc`.
 
 **2.** Double-clique **`LANCER.bat`**.
 
-C'est tout. Le tableau de bord s'ouvre dans ton navigateur, sur
-`http://127.0.0.1:8772`. Rien n'est installé à part les dépendances Python,
-et **aucun fichier `.exe` n'est créé** — donc aucun antivirus ne s'en mêlera.
+Une fenêtre noire s'ouvre et installe ce qu'il manque (la première fois
+seulement, une minute environ). Puis ton navigateur s'ouvre tout seul.
 
-Pour arrêter : ferme la fenêtre noire.
+**3.** La page te demande ton compte **MetaTrader 5** : trois cases, comme dans
+l'app iPhone.
+
+<p align="center"><img src="docs/images/premier-lancement.png" width="640" alt="L'écran de premier lancement : numéro de compte, mot de passe, serveur"></p>
+
+| Case | Ce que tu mets |
+|---|---|
+| Numéro de compte (Login) | Le numéro que MetaTrader t'a donné, que des chiffres |
+| Mot de passe principal | Le mot de passe **principal**, pas celui « investisseur » |
+| Serveur | Déjà rempli : `MetaQuotes-Demo`. Change-le seulement si ton courtier t'en a donné un autre |
+
+Tu n'as pas encore de compte ? Clique sur **« Je n'ai pas encore de compte
+démo »** dans la page : les six étapes sont écrites, avec les noms exacts des
+menus. C'est gratuit, et l'argent est fictif.
+
+**4.** Clique **Connecter mon compte**. MetaTrader 5 s'ouvre tout seul : laisse-le
+ouvert. Au bout de quelques secondes, le tableau de bord apparaît. Le robot
+tourne.
+
+C'est tout. **Aucun fichier à ouvrir, aucune commande à taper.** Ton mot de
+passe reste sur ton PC, dans `version-pc/donnees/`, et ce dossier n'est jamais
+envoyé sur GitHub.
+
+**Pour arrêter :** ferme la fenêtre noire. Le robot s'arrête avec elle, même
+si le navigateur reste ouvert. Tes positions ouvertes gardent leur stop et
+leur objectif, posés chez le courtier.
+
+**Le lendemain :** double-clique de nouveau `LANCER.bat`. Ton compte est
+retenu, le robot repart directement.
+
+**Changer de compte :** bouton **« Changer de compte MT5 »**, dans la carte
+Commandes.
 
 ### Les trois lanceurs
 
@@ -72,21 +107,18 @@ cd version-pc
 python lanceur.py
 ```
 
-### L'écran est vide, avec une liste d'étapes
+### Pour aller plus loin : tester la stratégie toi-même
 
-C'est normal : le robot n'a pas encore tourné. Fais-les **dans cet ordre**, il
-compte :
+Pas obligatoire pour faire tourner le robot. Mais si tu veux savoir ce que
+vaut la stratégie avant de lui confier un compte, voilà l'ordre :
 
 ```
 1.  récupérer l'historique   python robot/recup_rapide.py
 2.  tester sur le passé      python robot/backtest.py
 3.  suivre en direct         python robot/papier.py      (argent fictif)
-4.  brancher un compte DÉMO  (chapitre suivant)
 ```
 
-> [!TIP]
-> Ne saute pas 2 et 3. Elles ne coûtent rien, ne risquent rien, et
-> t'apprendront plus sur la stratégie que n'importe quel tableau de chiffres.
+À taper dans le dossier `version-pc`, dans une invite de commandes.
 
 ---
 
@@ -176,31 +208,32 @@ xtool dev build
 ## 🔌 Brancher MetaTrader 5
 
 MetaTrader 5 **ne tourne que sous Windows**. C'est pour ça que la version PC
-est la plus directe : le robot, le pont et le tableau de bord sont sur la même
-machine.
+est la plus directe : le robot, MetaTrader et le tableau de bord sont sur la
+même machine.
 
-1. Installe **MetaTrader 5** et ouvre un compte **démo** chez ton courtier.
-2. Dans MT5 : *Outils → Options → Expert Advisors* → coche
-   **« Autoriser le trading automatique »**.
-3. Ouvre `version-pc/pont_mt5_windows/mt5_pont.py` et remplis :
+Le branchement se fait **dans la page**, au premier lancement (voir plus
+haut). Deux choses à vérifier dans MetaTrader 5 :
 
-```python
-COMPTE, SERVEUR, MDP = 12345678, "MonCourtier-Demo", "mon_mot_de_passe"
-SYMBOLE = "XAUUSD"
-MODE = "dry"          # il écrit ce qu'il ferait, sans rien envoyer
-COMPTE_REEL = False   # il refuse un compte réel
-```
+1. **Le trading algorithmique est autorisé.** *Outils → Options → Expert
+   Advisors* → coche **« Autoriser le trading algorithmique »**. Le bouton
+   **Algo Trading**, en haut de la fenêtre, doit être vert. Si le robot voit
+   qu'il est coupé, le tableau de bord te le dit en rouge.
+2. **Le symbole de l'or existe** chez ton courtier, sous le nom `XAUUSD`. C'est
+   le cas chez MetaQuotes (le compte démo par défaut).
 
-4. Lance-le : `python pont_mt5_windows/mt5_pont.py`
+### Démo d'abord, toujours
 
-Laisse `MODE = "dry"` plusieurs jours. Lis ce qu'il dit qu'il aurait fait.
-Quand tu es d'accord avec lui, passe à `"confirmation"`, puis à `"auto"`.
+Le robot **refuse un compte réel** par défaut : il s'arrête, et la page
+t'explique pourquoi.
 
 > [!CAUTION]
-> **Le compte réel.** Il est possible, jamais par défaut : `COMPTE_REEL = True`
-> pour l'or, `COMPTE_REEL_BTC=1` pour le bitcoin. Avant d'y toucher, règle les
-> plafonds en euros dans le tableau de bord, et n'engage qu'une somme que tu
-> peux perdre en entier sans que ça change ta vie.
+> **Le compte réel.** C'est ton choix, et il est possible : coche **« C'est un
+> compte réel »** dans le formulaire, puis confirme que tu acceptes le risque.
+> Le robot démarre alors avec des plafonds : **20 € de perte maximum par
+> trade, 50 € par jour, 0,1 lot, 5 % du compte**. Tu peux les changer dans la
+> carte « Plafonds ». N'engage qu'une somme que tu peux perdre en entier sans
+> que ça change ta vie. Laisse d'abord tourner le robot **plusieurs semaines en
+> démo**.
 
 ---
 
@@ -215,10 +248,13 @@ Quand tu es d'accord avec lui, passe à `"confirmation"`, puis à `"auto"`.
 | L'exe se construit mais se ferme | Lance-le depuis une invite de commandes : le message d'erreur restera affiché |
 | **Le port 8772 est déjà utilisé** | Une autre copie tourne déjà. Ferme-la, ou change de port : `set BG_PORT=8773` |
 | Page blanche, ou 404 | Tu as lancé `serveur.py` tout seul. Lance `lanceur.py`, ou `BillyGold.exe` |
-| Tableau de bord vide | Normal : le robot n'a pas encore tourné. Suis les 4 étapes affichées |
-| L'iPhone ne joint pas le PC | `BG_RESEAU=1` oublié, pare-feu Windows, ou les deux ne sont pas sur le même Wi-Fi |
-| MT5 : « ce n'est pas un compte démo » | C'est voulu. Mets `COMPTE_REEL = True` **seulement** si tu sais ce que tu fais |
-| MT5 : rien ne part | `MODE` est sur `"dry"`, et « Autoriser le trading automatique » doit être coché dans MT5 |
+| La page reste sur « Le robot se connecte… » | MetaTrader 5 n'est pas installé, ou une fenêtre de mise à jour l'attend. Ouvre-le une fois toi-même |
+| « MetaTrader refuse ton numéro ou ton mot de passe » | Mot de passe **investisseur** au lieu du principal, faute de frappe, ou compte démo expiré (30 jours sans connexion chez MetaQuotes) : crées-en un nouveau |
+| « MetaTrader 5 ne s'ouvre pas » | Installe-le depuis metatrader5.com, ouvre-le une fois, puis clique de nouveau sur Connecter |
+| « Il manque un morceau à Python » | Le paquet MetaTrader5 ne s'est pas installé. Relance `LANCER.bat` avec Internet. Il faut Python **64 bits** (celui de python.org l'est par défaut) |
+| « Ce compte est un compte RÉEL » | C'est voulu. Utilise un compte démo, ou coche « compte réel » si tu sais ce que tu fais |
+| « MetaTrader n'autorise pas le robot à trader » | Clique sur **Algo Trading** en haut de MetaTrader 5 : il doit devenir vert |
+| L'iPhone ne joint pas le PC | `LANCER-POUR-IPHONE.bat` pas utilisé, pare-feu Windows, ou les deux ne sont pas sur le même Wi-Fi |
 | **L'exe disparaît après sa construction** | L'antivirus l'a supprimé : faux positif classique de PyInstaller, vu pendant nos essais. Utilise **`LANCER.bat`**, qui ne crée aucun exe |
 | L'antivirus bloque l'exe | Même chose. C'est **ton** exe, construit sur **ta** machine, à partir du code que tu peux lire. `LANCER.bat` évite le problème |
 

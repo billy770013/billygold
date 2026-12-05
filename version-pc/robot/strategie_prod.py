@@ -5,19 +5,30 @@ import json, os
 import strategie as S
 
 ICI = os.path.dirname(os.path.abspath(__file__))
+
+def _config(nom):
+    """Chemin d'un reglage de strategie : a cote du code (production) ou dans
+    ../config (le depot publie). Sans ce repli le robot n'a aucune tactique
+    et ne trade jamais, sans le moindre message d'erreur."""
+    ici = os.path.join(ICI, nom)
+    if os.path.exists(ici):
+        return ici
+    cfg = os.path.join(os.path.dirname(ICI), "config", nom)
+    return cfg if os.path.exists(cfg) else ici
+
 CFG = {"risque_pct": 1.0, "atr_min_pct": 0.05, "atr_max_pct": 3.0}
 DEFAUT = {"ef": 10, "el": 30, "mode": "pullback", "ema200": True, "sl": 2.0, "tp": 6.0}
 
 def profils():
     try:
-        return json.load(open(os.path.join(ICI, "profils.json"), encoding="utf-8"))
+        return json.load(open(_config("profils.json"), encoding="utf-8"))
     except Exception:
         return {}
 
 def profils_marches():
     """{symbole: {echeance: {params, apprentissage, verification}}} — seulement les réglages validés."""
     try:
-        return json.load(open(os.path.join(ICI, "profils_marches.json"), encoding="utf-8"))
+        return json.load(open(_config("profils_marches.json"), encoding="utf-8"))
     except Exception:
         return {"XAUUSD": profils()}
 

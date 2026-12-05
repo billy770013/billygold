@@ -55,6 +55,9 @@ if not exist ".build" mkdir ".build"
 python -m PyInstaller --onefile --name BillyGold --console --noconfirm ^
   --distpath . --workpath ".build\travail" --specpath ".build" ^
   --hidden-import MetaTrader5 --hidden-import requests ^
+  --collect-submodules http --collect-submodules urllib --collect-submodules email ^
+  --hidden-import datetime --hidden-import math --hidden-import subprocess --hidden-import traceback ^
+  --hidden-import itertools --hidden-import ipaddress --hidden-import runpy ^
   --hidden-import zoneinfo --hidden-import jwt --hidden-import cryptography ^
   --hidden-import csv --hidden-import statistics --hidden-import secrets ^
   --hidden-import hmac --hidden-import zipfile --hidden-import gzip ^

@@ -117,6 +117,60 @@
   .tact .lab{display:inline}
   .posLigne{padding:12px 0;border-bottom:1px solid var(--line)}
   .posLigne:last-child{border-bottom:0}
+  /* ---- Premier lancement (version PC) ---- */
+  #bienvenue{max-width:1080px;margin:26px auto 40px}
+  #bienvenue h2{font-size:30px;margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
+  #bienvenue .sous{color:#e9dcc4;opacity:.85;line-height:1.55;margin:0 0 18px;font-size:16px}
+  .champ{margin:14px 0}
+  .champ label{display:block;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    color:#ffdc73;margin-bottom:7px}
+  .champ input{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:14px 15px;border-radius:13px;
+    border:1px solid var(--line);background:rgba(0,0,0,.34);color:var(--txt)}
+  .champ input:focus{outline:2px solid #f9a82999;border-color:#0000}
+  .champ small{display:block;margin-top:6px;opacity:.8;font-size:15px;line-height:1.45}
+  .grandbtn{width:100%;margin-top:18px;padding:16px;font-size:17px;border-radius:14px}
+  .guide{margin:16px 0;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.22)}
+  .guide summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style:none}
+  .guide summary::-webkit-details-marker{display:none}
+  .guide summary::before{content:"▸ ";color:#ffdc73}
+  .guide[open] summary::before{content:"▾ "}
+  .guide ol{margin:0;padding:0 18px 16px 38px;line-height:1.7}
+  .guide li{margin:6px 0}
+  .guide b{color:#ffdc73}
+  .alerte{padding:15px 17px;border-radius:14px;margin:14px 0;line-height:1.55}
+  .alerte b{display:block;margin-bottom:4px;font-size:16px}
+  .alerte.rouge{background:#ff5d5d1c;border:1px solid #ff5d5d66}
+  .alerte.rouge b{color:#ff9b9b}
+  .alerte.or{background:#f9a8291a;border:1px solid #f9a82966}
+  .alerte.or b{color:#ffdc73}
+  .etapes{list-style:none;padding:0;margin:16px 0}
+  .etapes li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);font-size:16px}
+  .etapes li:last-child{border-bottom:0}
+  .etapes .i{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:14px}
+  .etapes .fait .i{background:#27d08a33;color:#6ff0bb}
+  .etapes .encours .i{border:2.5px solid #f9a82944;border-top-color:#ffdc73;animation:tourne .9s linear infinite}
+  @keyframes tourne{to{transform:rotate(360deg)}}
+  .etapes small{display:block;opacity:.7;font-size:13.5px;margin-top:2px}
+  .coche{display:flex;gap:10px;align-items:flex-start;padding:12px 0;cursor:pointer;line-height:1.5}
+  .accueil2{display:grid;gap:18px}
+  @media (min-width:1100px){.accueil2{grid-template-columns:1fr 1fr;align-items:start}}
+  .num{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#ffdc73,#f9a829);color:#1a1206;font-weight:800;margin-right:10px;font-size:16px}
+  .accueil2 h3{font-size:20px;margin:0 0 12px;display:flex;align-items:center}
+  .guide2 ol{margin:0;padding-left:22px;line-height:1.65;font-size:15.5px}
+  .guide2 li{margin:8px 0}
+  .guide2 b{color:#ffdc73}
+  .mdp{display:flex;gap:8px}
+  .mdp input{flex:1}
+  .mdp button{min-width:96px;min-height:44px;border-radius:13px}
+  .lienreel{background:none;border:0;color:#e9dcc4;opacity:.75;text-decoration:underline;cursor:pointer;font:inherit;
+    font-size:14px;margin-top:16px;padding:10px 0}
+  .alerte ol{margin:6px 0 0;padding-left:20px}
+  .champ input.faux{border-color:#ff5d5d;outline:2px solid #ff5d5d55}
+  @media (prefers-reduced-motion:reduce){.etapes .encours .i{animation:none}}
+  .coche input{margin-top:4px;width:18px;height:18px;flex:0 0 auto}
+  .puce{display:inline-flex;gap:8px;align-items:center;font-size:13.5px;opacity:.85}
   .membre{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
   .membre:last-child{border:0}.membre small{display:block;color:var(--sub);font-size:11.5px;margin-top:2px}
 </style>
@@ -129,6 +183,8 @@
   </div>
   <div class="onglets"><button data-m="or">🥇 OR</button><button data-m="btc">₿ BTC</button></div>
   <div class="maj" id="maj">Chargement…</div>
+  <div id="bienvenue" style="display:none"></div>
+  <div id="bandeauMt5"></div>
 
   <div class="colonnes">
    <div class="col">
@@ -175,6 +231,7 @@
       <button class="btn" id="bPause">—</button>
       <button class="btn vert" id="bSecu">Sécuriser les gains</button>
       <button class="btn rouge" id="bTout">Tout fermer</button>
+      <button class="btn" id="bChangerMt5" style="display:none">Changer de compte MT5</button>
     </div>
     <div class="msg" id="cmdMsg"></div>
   </div>
@@ -322,24 +379,200 @@ function premierDemarrage(){
       '<li>r\u00e9cup\u00e8re l\u0027historique\u00a0: <code>python robot/recup_rapide.py</code></li>'+
       '<li>teste sur le pass\u00e9\u00a0: <code>python robot/backtest.py</code></li>'+
       '<li>suis en direct sans risque\u00a0: <code>python robot/papier.py</code></li>'+
-      '<li>branche un compte <b>d\u00e9mo</b> MetaTrader 5 (<code>pont_mt5_windows/</code>)</li>'+
+      '<li>branche un compte <b>d\u00e9mo</b> MetaTrader 5</li>'+
     '</ol>'+
     'Le d\u00e9tail est dans <b>INSTALLATION.md</b>. Lis <b>AVERTISSEMENT.md</b> '+
     'avant de brancher un compte.';
   const col=document.querySelector('.colonnes');
   if(col) col.parentNode.insertBefore(d,col); else document.body.appendChild(d);
 }
+
+// =====================================================================
+//  Premier lancement (version PC) : connecter son compte MetaTrader 5
+//  depuis la page, comme dans l'app iPhone. Aucun fichier à modifier.
+// =====================================================================
+let etatAccueil = '', minuteurAccueil = null, formulaireDemande = false, debutConnexion = 0;
+
+const GUIDE_MT5 = `
+<div class="card guide2">
+  <h3><span class="num">1</span>Crée ton compte d'entraînement</h3>
+  <p class="sous">Un compte <b>démo</b>, c'est un compte d'entraînement avec de l'argent fictif. Gratuit, sans carte bancaire. Tu as déjà un compte ? Passe à l'étape 2.</p>
+  <a class="btn or" style="display:inline-block;text-decoration:none;margin-bottom:12px" href="https://www.metatrader5.com/fr/download" target="_blank" rel="noopener">Télécharger MetaTrader 5</a>
+  <ol>
+    <li>Installe <b>MetaTrader 5</b> (Suivant, Suivant, Terminer), puis ouvre-le.</li>
+    <li>Une fenêtre <b>« Ouvrir un compte »</b> apparaît. Sinon : menu <b>Fichier → Ouvrir un compte</b>.</li>
+    <li>Choisis <b>MetaQuotes Ltd.</b>, puis <b>Suivant</b>.</li>
+    <li>Choisis <b>« Ouvrir un compte démo »</b>. Mets ton nom, un e-mail, un dépôt de <b>10 000</b>, coche la case, puis <b>Suivant</b>.</li>
+    <li>Une fenêtre affiche 3 lignes : <b>Login</b> (des chiffres), <b>Mot de passe</b>, <b>Serveur</b>. Recopie-les dans le Bloc-notes ou prends une photo : <b>le mot de passe ne s'affiche qu'une seule fois</b>.</li>
+    <li>En haut de MetaTrader, clique sur le bouton <b>Algo Trading</b> : il doit devenir <b>vert</b>. C'est ce qui permet au robot d'acheter et de vendre.</li>
+  </ol>
+</div>`;
+
+function formulaireMt5(m, err){
+  const login = (m && m.login) || '', serveur = (m && m.serveur) || 'MetaQuotes-Demo';
+  return `
+  <h2>${err ? 'On corrige ça' : 'Bienvenue 👋'}</h2>
+  <p class="sous">${err ? 'Une petite erreur, ça arrive à tout le monde. Vérifie les cases ci-dessous.'
+    : 'Deux étapes et le robot démarre. Tu n\'as aucun fichier à ouvrir, aucune commande à taper.'}</p>
+  <div class="accueil2" ${err ? 'style="grid-template-columns:1fr;max-width:640px;margin:0 auto"' : ''}>
+  ${err ? '' : GUIDE_MT5}
+  <div class="card">
+    <h3><span class="num">${err ? '!' : '2'}</span>Recopie tes 3 informations ici</h3>
+    ${err ? `<div class="alerte rouge" role="alert"><b>${err.titre}</b>${err.cause === 'identifiants'
+      ? `<ol><li>Le numéro est-il le bon ?</li><li>Mot de passe <strong>principal</strong>, pas « investisseur ».</li><li>Clique sur 👁 pour vérifier les 0 et les O, les majuscules.</li><li>Un compte démo expire après 30 jours sans connexion : crée-en un nouveau si besoin.</li></ol>`
+      : err.conseil}</div>` : ''}
+    <form id="formMt5" autocomplete="off">
+      <div class="champ"><label for="fLogin">Numéro de compte</label>
+        <input id="fLogin" inputmode="numeric" pattern="[0-9]*" placeholder="par exemple 51234567" value="${login}" required>
+        <small>C'est la ligne <b>Login</b> dans MetaTrader. Tu as déjà un compte ? Le numéro est en haut de la fenêtre MetaTrader.</small></div>
+      <div class="champ"><label for="fMdp">Mot de passe principal</label>
+        <div class="mdp"><input id="fMdp" type="password" placeholder="celui affiché à la création du compte" required>
+        <button type="button" class="btn" id="fVoir" aria-label="Afficher le mot de passe">👁 Afficher</button></div>
+        <small>Celui affiché à la création du compte. Pas le mot de passe « investisseur » : avec lui, le robot peut regarder mais pas acheter ni vendre.<br>🔒 Il reste sur ce PC et n'est envoyé qu'à MetaTrader.</small></div>
+      <div class="champ"><label for="fServeur">Serveur</label>
+        <input id="fServeur" value="${serveur}" required>
+        <small>Laisse <b>MetaQuotes-Demo</b> si tu as suivi l'étape 1. Sinon, recopie la ligne <b>Serveur</b> de MetaTrader.</small></div>
+      <div class="msg" id="fMsg" role="alert"></div>
+      <button class="btn or grandbtn" type="submit" id="fEnvoyer">Connecter mon compte</button>
+      <input type="checkbox" id="fReel" hidden>
+      <button type="button" class="lienreel" id="fLienReel">J'ai un compte avec de l'argent réel</button>
+      <div id="zoneReel" style="display:none">
+        <div class="alerte rouge"><b>Argent réel : lis ceci</b>
+          Le robot peut perdre de l'argent, et la plupart des gens qui font du trading automatique en perdent.
+          Il s'arrêtera de lui-même s'il perd <b>20 € sur un trade</b> ou <b>50 € dans la journée</b>, et ne risquera jamais plus de 5 % du compte sur un trade.
+          Tu pourras changer ces limites ensuite. Ne mets qu'une somme que tu peux perdre en entier.</div>
+        <label class="coche"><input type="checkbox" id="fReelOk">
+          <span>J'ai compris, et j'accepte de pouvoir perdre l'argent de ce compte.</span></label>
+      </div>
+    </form>
+  </div>
+  </div>`;
+}
+
+function brancherFormulaire(){
+  const f = $('formMt5'); if(!f) return;
+  $('fLienReel').addEventListener('click', ()=>{ const ouvert = !$('fReel').checked; $('fReel').checked = ouvert;
+    $('zoneReel').style.display = ouvert ? 'block' : 'none';
+    $('fLienReel').textContent = ouvert ? 'Non, c\'est un compte démo' : 'J\'ai un compte avec de l\'argent réel'; });
+  $('fVoir').addEventListener('click', ()=>{ const v = $('fMdp').type === 'password'; $('fMdp').type = v ? 'text' : 'password';
+    $('fVoir').textContent = v ? '🙈 Cacher' : '👁 Afficher'; });
+  ['fLogin','fMdp'].forEach(id => $(id).addEventListener('input', ()=> $(id).classList.remove('faux')));
+  if($('fLogin').value) setTimeout(()=> $('fMdp').focus(), 50);
+  f.addEventListener('submit', async ev=>{
+    ev.preventDefault();
+    const login = $('fLogin').value.trim(), mdp = $('fMdp').value, serveur = $('fServeur').value.trim();
+    if(!/^\d{4,12}$/.test(login)){ $('fLogin').classList.add('faux'); return dit('fMsg', 'Le numéro de compte, c\'est seulement des chiffres (entre 4 et 12).', false); }
+    if(mdp.length < 4){ $('fMdp').classList.add('faux'); return dit('fMsg', 'Entre le mot de passe principal de ton compte.', false); }
+    const reel = $('fReel').checked;
+    if(reel && !$('fReelOk').checked) return dit('fMsg', 'Coche la case pour confirmer que tu acceptes le risque.', false);
+    $('fEnvoyer').disabled = true; $('fEnvoyer').textContent = 'Enregistrement…';
+    try{
+      const r = await fetch('api/compte-mt5', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({login, password: mdp, server: serveur || 'MetaQuotes-Demo', reel_autorise: reel})});
+      const j = await r.json();
+      if(!j.ok){ dit('fMsg', j.message || 'Refusé.', false); $('fEnvoyer').disabled=false; $('fEnvoyer').textContent='Connecter mon compte'; return; }
+      formulaireDemande = false; etatAccueil = ''; debutConnexion = Date.now();
+      charge();
+    }catch(e){
+      dit('fMsg', 'Le robot ne répond pas. La fenêtre noire de BillyGold est-elle toujours ouverte ?', false);
+      $('fEnvoyer').disabled = false; $('fEnvoyer').textContent = 'Connecter mon compte';
+    }
+  });
+}
+
+function ecranConnexion(m){
+  debutConnexion = debutConnexion || Date.now();
+  const attente = debutConnexion ? Math.round((Date.now() - debutConnexion) / 1000) : 0;
+  return `
+  <div class="card" style="max-width:720px;margin:0 auto">
+    <h2>Le robot se connecte…</h2>
+    <p class="sous">Ça prend de quelques secondes à deux minutes. MetaTrader 5 peut s'ouvrir tout seul : c'est normal, laisse-le ouvert. <b>Si une fenêtre MetaTrader te pose une question</b> (licence, mise à jour), accepte-la.</p>
+    <ul class="etapes">
+      <li class="fait"><span class="i">✓</span><div>Compte enregistré<small>n° ${m.login} · ${m.serveur}</small></div></li>
+      <li class="encours"><span class="i"></span><div>Connexion à MetaTrader 5<small>${attente > 150
+        ? 'C\'est long. Vérifie que MetaTrader 5 est bien installé sur ce PC, et que tu es connecté à Internet.'
+        : 'On attend la réponse de MetaTrader…'}</small></div></li>
+    </ul>
+    <p class="note">Si rien ne bouge au bout de 2 minutes, clique sur « Corriger mes informations ».</p>
+    <button class="btn" id="bCorriger">Corriger mes informations</button>
+  </div>`;
+}
+
+function ecranPaquet(err){
+  return `<div class="card"><h2>Presque prêt</h2>
+    <div class="alerte rouge"><b>${err.titre}</b>${err.conseil}</div></div>`;
+}
+
+// Renvoie true si le robot est connecté (le tableau de bord s'affiche),
+// false si l'accueil prend toute la page.
+function accueilPC(e){
+  const m = e.mt5, err = m.erreur;
+  let ecran, cle;
+  if(err && err.cause === 'paquet'){ cle = 'paquet'; ecran = ecranPaquet(err); }
+  else if(formulaireDemande || !m.configure){ cle = 'form'; ecran = formulaireMt5(m, null); }
+  else if(!m.connecte && err){ cle = 'err:' + err.cause; ecran = formulaireMt5(m, err); }
+  else if(!m.connecte){ cle = 'connexion:' + (debutConnexion && Date.now() - debutConnexion > 150000 ? 'long' : 'court');
+    if(!debutConnexion) debutConnexion = Date.now(); ecran = ecranConnexion(m); }
+  else cle = 'ok';
+
+  const tout = document.querySelectorAll('.colonnes, #regCard, #plafCard, .onglets, #maj, #bandeauMt5');
+  if(cle === 'ok'){
+    $('bienvenue').style.display = 'none'; $('bienvenue').innerHTML = ''; etatAccueil = 'ok';
+    tout.forEach(x => x.style.removeProperty('display'));
+    if(!e.btc_dispo) document.querySelector('.onglets').style.display = 'none';
+    if(minuteurAccueil){ clearInterval(minuteurAccueil); minuteurAccueil = null; }
+    peindreBandeauMt5(m);
+    return true;
+  }
+  tout.forEach(x => x.style.display = 'none');
+  const badge = document.querySelector('.top .demo'); if(badge) badge.style.visibility = 'hidden';
+  $('bienvenue').style.display = 'block';
+  // On ne reconstruit pas l'écran si rien n'a changé : sinon on effacerait
+  // ce que la personne est en train de taper.
+  if(cle !== etatAccueil){
+    $('bienvenue').innerHTML = ecran; etatAccueil = cle;
+    brancherFormulaire();
+    const b = $('bCorriger'); if(b) b.onclick = ()=>{ formulaireDemande = true; etatAccueil = ''; charge(); };
+  }
+  if(!minuteurAccueil) minuteurAccueil = setInterval(charge, 3000);
+  return false;
+}
+
+function peindreBandeauMt5(m){
+  let h = '';
+  if(m.algo === false){
+    h += `<div class="alerte rouge"><b>MetaTrader n'autorise pas le robot à trader</b>
+      Dans MetaTrader 5, clique sur le bouton <b>« Algo Trading »</b> en haut de la fenêtre : il doit devenir vert.
+      Sinon : <b>Outils → Options → Expert Advisors</b> → coche « Autoriser le trading algorithmique ».</div>`;
+  }
+  if(m.reel){
+    const l = m.limites || {};
+    h += `<div class="alerte rouge"><b>Compte RÉEL n° ${m.login} — argent réel</b>
+      Plafonds : ${l.perte_max_trade ?? '—'} € par trade, ${l.perte_max_jour ?? '—'} € par jour, ${l.lot_max ?? '—'} lot maximum, ${l.part_max_pct ?? '—'} % du compte.</div>`;
+  }
+  $('bandeauMt5').innerHTML = h;
+  const badge = document.querySelector('.top .demo');
+  if(badge){ badge.style.visibility = ''; badge.textContent = m.reel ? 'COMPTE RÉEL' : 'COMPTE DÉMO';
+    badge.style.background = m.reel ? '#ff5d5d' : ''; badge.style.color = m.reel ? '#fff' : ''; }
+  const note = $('noteCompte');
+  if(note) note.textContent = m.reel ? `Compte réel n° ${m.login} (${m.serveur}) : argent réel.`
+                                     : `Ton compte démo n° ${m.login} (${m.serveur}). Aucun argent réel.`;
+  const chg = $('bChangerMt5');
+  if(chg) chg.style.display = 'inline-block';
+}
+
 async function charge(){
   try{
     const e=await (await fetch('api/etat?marche='+M+'&t='+Date.now())).json();
     if((e.marche||'or')!==M) return;
-    if(!e.maj){premierDemarrage();return;}
+    if(e.mt5 && e.mt5.pc){ if(!accueilPC(e)) return; }
+    else if(!e.maj){premierDemarrage();return;}
     const acc=$('accueil'); if(acc) acc.remove();
     DEV=e.devise==='USD'?'$':'€';
     $('spot').textContent=(e.spot||0).toLocaleString('fr-FR',{minimumFractionDigits:2})+' $';
     const s=e.signal||{sens:'ATTENTE',conf:0};
     $('sigLab').textContent='Signal '+(M==='btc'?'équipe (4 h + 1 jour)':({M30:'30 min',H1:'1 h',H4:'4 h'}[(e.reglages||{}).echeance]||''))+(e.reglages&&!e.reglages.actif?' · robot en pause':'');
-    $('noteCompte').textContent=M==='btc'?'Vraies données du compte démo BlackBull n° '+e.compte+' (Bitcoin). Aucun argent réel.':'Vraies données du compte démo MetaQuotes. Aucun argent réel.';
+    if(!(e.mt5 && e.mt5.pc)) $('noteCompte').textContent=M==='btc'?'Vraies données du compte démo BlackBull n° '+e.compte+' (Bitcoin). Aucun argent réel.':'Vraies données du compte démo MetaQuotes. Aucun argent réel.';
     const mb=(e.marches||{}).BTCUSD, eq=mb&&mb.conditions&&mb.conditions.equipe;
     $('equipeCard').style.display=M==='btc'&&eq?'block':'none';
     if(M==='btc'&&eq){
@@ -449,6 +682,7 @@ $('bPause').addEventListener('click', ()=>{
   regle({actif: !enMarche});
 });
 $('bSecu').addEventListener('click', ()=> cmd('securiser_maintenant'));
+$('bChangerMt5').addEventListener('click', ()=>{ formulaireDemande = true; etatAccueil = ''; charge(); });
 $('bTout').addEventListener('click', ()=>{
   // Fermer tout engage de l'argent : jamais sur un seul clic.
   if(confirm('Fermer TOUTES les positions ouvertes maintenant ?')) cmd('fermer_tout');

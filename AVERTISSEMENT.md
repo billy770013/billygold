@@ -12,8 +12,8 @@
   Ils ne promettent rien sur demain. Un marché change ; une stratégie réglée
   sur hier peut perdre demain.
 - **Commence en démo, et reste-y longtemps.** Des semaines, pas des jours.
-  Le pont MT5 démarre en mode `dry` : il écrit ce qu'il ferait sans rien
-  envoyer. Garde-le ainsi tant que tu n'as pas compris chaque trade.
+  Le robot refuse un compte réel tant que tu ne l'as pas autorisé toi-même.
+  Garde un compte démo tant que tu n'as pas compris chaque trade.
 - **Ne mets jamais en jeu un argent dont tu as besoin.** Ni un loyer, ni des
   économies, ni de l'argent emprunté.
 - Rien ici n'est un conseil en investissement. Je ne suis pas conseiller

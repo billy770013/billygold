@@ -52,9 +52,19 @@ def lire(chemin, defaut):
 
 
 def ecrire(chemin, obj):
+    """Écriture atomique. Sous Windows, os.replace échoue si le serveur lit le
+    fichier au même instant : on réessaie un court moment."""
     tmp = chemin + ".tmp"
-    json.dump(obj, open(tmp, "w", encoding="utf-8"), ensure_ascii=False)
-    os.replace(tmp, chemin)
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False)
+    for essai in range(20):
+        try:
+            os.replace(tmp, chemin)
+            return
+        except PermissionError:
+            if essai == 19:
+                raise
+            time.sleep(0.05)
 
 
 def date_fichier(chemin):

@@ -200,10 +200,9 @@ fichier que tu peux lire.
 
 | Verrou | Où | Par défaut | Pour le lever |
 |---|---|---|---|
-| Mode `dry` | `pont_mt5_windows/mt5_pont.py` | Écrit ce qu'il ferait, **n'envoie aucun ordre** | `MODE = "confirmation"` puis `"auto"` |
-| Compte réel (or) | `pont_mt5_windows/mt5_pont.py` | S'arrête devant un compte réel | `COMPTE_REEL = True` |
+| Compte réel (or) | formulaire du premier lancement | S'arrête devant un compte réel | Cocher « compte réel », puis confirmer le risque |
+| Plafonds en argent | carte « Plafonds » du tableau de bord | 20 €/trade, 50 €/jour, 0,1 lot, 5 % du compte | Les changer dans la carte |
 | Compte réel (bitcoin) | `robot/pont_btc.py` | S'arrête devant un compte réel | `COMPTE_REEL_BTC=1` dans l'environnement |
-| Plafonds en euros | `robot/pont_compte.py` | Par trade, par jour, taille de lot maximale | à régler, pas à retirer |
 | Risques acceptés | `robot/support.py` | L'avertissement doit être accepté | — |
 
 > [!WARNING]
@@ -216,28 +215,43 @@ fichier que tu peux lire.
 
 ## 🚀 Démarrer
 
-Tout est dans **[INSTALLATION.md](INSTALLATION.md)**. L'ordre compte :
+**Version PC :** double-clic sur `version-pc/LANCER.bat`, puis connecte ton
+compte MetaTrader 5 dans la page. C'est tout. Détails dans
+**[INSTALLATION.md](INSTALLATION.md)**.
+
+**Pour juger la stratégie avant de lui confier un compte** (facultatif, mais
+conseillé) :
 
 ```
-1.  installer            →  dépendances et réglages
-2.  récupérer l'historique →  robot/recup_rapide.py
-3.  BACKTESTER           →  robot/backtest.py     (sur le passé)
-4.  PAPIER               →  robot/papier.py       (en direct, argent fictif)
-5.  démo seulement ensuite
+1.  récupérer l'historique →  python robot/recup_rapide.py
+2.  BACKTESTER           →  python robot/backtest.py     (sur le passé)
+3.  PAPIER               →  python robot/papier.py       (en direct, argent fictif)
+4.  démo, plusieurs semaines
+5.  réel seulement ensuite, avec des plafonds
 ```
 
 > [!TIP]
-> Ne saute pas les étapes 3 et 4. Elles ne coûtent rien et elles t'apprendront plus sur la stratégie que n'importe quel tableau de chiffres.
+> Ne saute pas les étapes 2 et 3. Elles ne coûtent rien et elles t'apprendront plus sur la stratégie que n'importe quel tableau de chiffres.
 
 <a name="version-pc"></a>
 
 ## 🖥️ Installer
 
-Ouvre le dossier **`version-pc`** et double-clique **`LANCER.bat`**.
+Il te faut **Python** et **MetaTrader 5**, deux programmes gratuits.
 
-C'est tout. Le tableau de bord s'ouvre dans ton navigateur, sur
-`http://127.0.0.1:8772`. Tout reste sur ta machine : le serveur écoute sur
-`127.0.0.1`, c'est-à-dire toi et personne d'autre.
+1. Ouvre le dossier **`version-pc`** et double-clique **`LANCER.bat`**.
+2. Ton navigateur s'ouvre et te demande ton compte **MetaTrader 5** : numéro,
+   mot de passe, serveur. Comme dans l'app iPhone.
+3. Clique **Connecter mon compte**. Le robot démarre tout seul.
+
+<p align="center"><img src="docs/images/premier-lancement.png" width="560" alt="Premier lancement : connecter son compte MetaTrader 5"></p>
+
+**Aucun fichier à modifier, aucune commande à taper.** Pas encore de compte
+démo ? La page explique comment en ouvrir un en six étapes. Tout reste sur ta
+machine : le serveur écoute sur `127.0.0.1`, c'est-à-dire toi et personne
+d'autre, et ton mot de passe ne quitte jamais ton PC.
+
+Le pas à pas complet, avec les erreurs possibles : **[INSTALLATION.md](INSTALLATION.md)**.
 
 | Fichier | Quand |
 |---|---|
@@ -280,7 +294,6 @@ BillyGold/
 │   ├── lanceur.py         démarre tout et ouvre le navigateur
 │   ├── robot/             le moteur, les stratégies, le labo, le serveur
 │   ├── web/               le tableau de bord
-│   ├── pont_mt5_windows/  le pont vers MetaTrader 5
 │   └── config/            réglages de départ et équipes mesurées
 │
 └── version-ios/     📱  l'app iPhone (SwiftUI)
@@ -371,7 +384,7 @@ dis clairement ce que tu as changé.
 
 - **Risk first**: ATR-based stops and targets, break-even, partial take-profit, daily loss cap, automatic pause during economic news.
 - **A team, not a recipe**: independent tactics vote, instead of betting everything on one idea.
-- **Safety rails, not walls**: live trading is possible but never the default. The MT5 bridge starts in `dry` mode (it prints what it would do and sends nothing) and stops at a non-demo account until you set `COMPTE_REEL = True` yourself; the bitcoin bridge needs `COMPTE_REEL_BTC=1`; live accounts also carry per-trade, per-day and lot-size caps.
+- **Safety rails, not walls**: live trading is possible but never the default. The robot stops at a non-demo account unless you tick « compte réel » and confirm the risk in the first-launch form; the bitcoin bridge needs `COMPTE_REEL_BTC=1`; live accounts also carry per-trade, per-day and lot-size caps.
 - **No subscription, no payment, no telemetry.**
 
 **Windows build**: double-click `CONSTRUIRE.bat`. It checks Python, installs what it needs and builds `BillyGold.exe` next to it, which serves the dashboard on `http://127.0.0.1:8772`. No prebuilt exe is shipped on purpose — you read the source and build it yourself.

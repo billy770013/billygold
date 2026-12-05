@@ -26,7 +26,8 @@ BillyGold/
 │   ├── lanceur.py           ce que lancent les .bat
 │   ├── robot/               moteur, stratégies, labo, serveur web
 │   ├── web/dashboard.html   le tableau de bord (PC et iPhone)
-│   ├── pont_mt5_windows/    le lien avec MetaTrader 5
+│   ├── robot/robot_pc.py    le robot sur Windows (lancé par le serveur)
+│   ├── donnees/             compte MT5, état, réglages de la personne (ignoré par git)
 │   └── config/              réglages de départ, équipes mesurées
 └── version-ios/         l'app iPhone (SwiftUI, XcodeGen)
 ```
@@ -36,6 +37,13 @@ BillyGold/
 - **L'app iPhone est une télécommande**, pas un robot. Elle affiche et pilote
   un robot qui tourne sur un PC ou un serveur. Sans serveur en ligne, le PC
   fait l'affaire avec `LANCER-POUR-IPHONE.bat`.
+- **Premier lancement (PC) :** `LANCER.bat` → `lanceur.py` (met `BG_PC=1`)
+  → `robot/serveur.py`, qui lance et relance `robot/robot_pc.py`. La page
+  demande le compte MT5 (`POST /api/compte-mt5`, accepté seulement depuis le
+  PC lui-même) ; `GET /api/etat` renvoie `mt5` (connecté, erreur traduite en
+  mots simples), **jamais le mot de passe**. Si la personne est bloquée, lis
+  avec elle `version-pc/donnees/robot.log` (sans afficher le mot de passe de
+  `mt5_compte.json`).
 - Le serveur (`robot/serveur.py`) expose `GET /api/etat`,
   `POST /api/commande` et `POST /api/reglages`. Le tableau de bord web et
   l'app iPhone utilisent les mêmes routes.
@@ -52,13 +60,15 @@ réécrire de mémoire.
 servi. Tu peux expliquer comment les régler ; ne les retire pas en douce, et
 ne les rends jamais désactivés par défaut.
 
-1. **Démo par défaut.** `COMPTE_REEL = False` dans
-   `pont_mt5_windows/mt5_pont.py`, `COMPTE_REEL_BTC` absent pour le bitcoin.
-   Si la personne veut passer en réel, c'est son droit : explique ce que ça
-   engage, renvoie à `AVERTISSEMENT.md`, et vérifie que les plafonds en euros
-   sont réglés avant.
-2. **`MODE = "dry"` au départ** : le pont écrit ce qu'il ferait sans rien
-   envoyer. Conseille de le laisser ainsi plusieurs jours.
+1. **Démo par défaut.** Le robot PC (`robot/robot_pc.py`) refuse un compte
+   réel, sauf si la personne a coché « compte réel » et confirmé le risque
+   dans le formulaire (`reel_autorise` dans `donnees/mt5_compte.json`). Il
+   applique alors des plafonds en argent (`PLAFONDS_DEFAUT`). Si la personne
+   veut passer en réel, c'est son droit : explique ce que ça engage, renvoie à
+   `AVERTISSEMENT.md`, et vérifie les plafonds avant.
+2. **Le robot s'arrête avec la fenêtre.** Il surveille un tuyau ouvert par le
+   serveur : fenêtre fermée, robot arrêté. Ne casse jamais ça : un robot qui
+   trade en cachette est le pire piège pour un débutant.
 3. **L'ordre compte** : historique → backtest → papier → démo → réel. Ne
    propose pas de sauter une étape.
 4. **Aucun secret dans le dépôt.** Jamais d'identifiant MT5, de mot de passe,

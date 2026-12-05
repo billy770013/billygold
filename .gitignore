@@ -34,3 +34,10 @@ __pycache__/
 .venv/
 App/Secret.swift
 version-ios/App/Secret.swift
+
+# Version PC : tout ce qui est propre à la personne (compte MT5, mot de passe, état du robot)
+version-pc/donnees/
+donnees/
+mt5_compte.json
+type_compte.json
+robot.log
