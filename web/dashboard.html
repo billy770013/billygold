@@ -131,11 +131,38 @@ function courbe(pts){
   $('courbe').innerHTML=`<polyline fill="none" stroke="${col}" stroke-width="2" points="${d}"/>`+
     `<polyline fill="${col}22" stroke="none" points="0,120 ${d} 600,120"/>`;
 }
+
+// Premiere ouverture : aucune donnee encore. Sans ce message, l'ecran n'est
+// qu'une suite de tirets et donne l'impression que le logiciel est casse.
+function premierDemarrage(){
+  $('maj').textContent='En attente du robot…';
+  if($('accueil')) return;
+  const d=document.createElement('div');
+  d.id='accueil';
+  d.style.cssText='margin:14px 0;padding:18px 20px;border:1px solid #f9a82955;'+
+    'border-radius:14px;background:#f9a8290f;line-height:1.65';
+  d.innerHTML=
+    '<div style="font-weight:700;color:#ffdc73;margin-bottom:8px">'+
+    'Aucune donn\u00e9e pour le moment \u2014 c\u0027est normal</div>'+
+    'Le tableau de bord affichera tes chiffres d\u00e8s que le robot aura tourn\u00e9 '+
+    'une premi\u00e8re fois. Dans l\u0027ordre\u00a0:'+
+    '<ol style="margin:10px 0 10px 18px;padding:0">'+
+      '<li>r\u00e9cup\u00e8re l\u0027historique\u00a0: <code>python robot/recup_rapide.py</code></li>'+
+      '<li>teste sur le pass\u00e9\u00a0: <code>python robot/backtest.py</code></li>'+
+      '<li>suis en direct sans risque\u00a0: <code>python robot/papier.py</code></li>'+
+      '<li>branche un compte <b>d\u00e9mo</b> MetaTrader 5 (<code>pont_mt5_windows/</code>)</li>'+
+    '</ol>'+
+    'Le d\u00e9tail est dans <b>INSTALLATION.md</b>. Lis <b>AVERTISSEMENT.md</b> '+
+    'avant de brancher un compte.';
+  const h=document.querySelector('.carte')||document.body;
+  h.parentNode.insertBefore(d,h);
+}
 async function charge(){
   try{
     const e=await (await fetch('api/etat?marche='+M+'&t='+Date.now())).json();
     if((e.marche||'or')!==M) return;
-    if(!e.maj){$('maj').textContent='En attente du robot…';return;}
+    if(!e.maj){premierDemarrage();return;}
+    const acc=$('accueil'); if(acc) acc.remove();
     DEV=e.devise==='USD'?'$':'€';
     $('spot').textContent=(e.spot||0).toLocaleString('fr-FR',{minimumFractionDigits:2})+' $';
     const s=e.signal||{sens:'ATTENTE',conf:0};
