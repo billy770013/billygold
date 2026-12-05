@@ -324,6 +324,11 @@ python robot/papier.py
 git push origin ma-modification
 ```
 
+> [!TIP]
+> **Tu travailles avec Claude Code ?** Le fichier [`CLAUDE.md`](CLAUDE.md) lui
+> explique tout le projet, les règles de sécurité, et comment t'aider à
+> partager ta version. Ouvre simplement le dossier avec Claude Code.
+
 **Si tu préfères garder ta version à part :** fais-le, c'est la licence MIT.
 Mets juste un lien vers ce dépôt pour que les gens retrouvent l'original, et
 dis clairement ce que tu as changé.
