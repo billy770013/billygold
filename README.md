@@ -22,7 +22,7 @@
   <a href="#comment-il-decide">Comment il décide</a> ·
   <a href="#garde-fous">Garde-fous</a> ·
   <a href="#demarrer">Démarrer</a> ·
-  <a href="#version-pc">Version PC</a> ·
+  <a href="#version-pc">Installer</a> ·
   <a href="#dedans">Dedans</a> ·
   <a href="#ta-version">Ta version</a> ·
   <a href="#english">English</a>
@@ -111,12 +111,20 @@ Et les réglages, qui s'appliquent tout de suite :
 > commande a été exécutée tant que le robot ne l'a pas confirmé — s'il ne
 > répond pas, il affiche « commande envoyée », pas « fait ».
 
-| | PC (Windows) | iPhone |
+| | 🖥️ PC (Windows) | 📱 iPhone |
 |---|---|---|
-| **Installation** | `CONSTRUIRE.bat` → `BillyGold.exe` | app native, ou la page web depuis Safari |
+| **Le dossier** | `version-pc/` | `version-ios/` |
+| **Installation** | `CONSTRUIRE.bat` → `BillyGold.exe` | XcodeGen + Xcode, ou xtool |
 | **Mise en page** | deux colonnes, grande courbe | une colonne, cartes empilées |
-| **Le robot tourne** | sur ce PC | sur le PC ou le serveur auquel l'app se connecte |
+| **Le robot tourne** | ici | ailleurs : sur ton PC, ou sur un serveur |
 | **MetaTrader 5** | sur la même machine | à distance |
+| **Il te faut** | Python | un identifiant Apple (gratuit suffit) |
+
+> [!TIP]
+> **Pas de serveur en ligne ? Tu n'en as pas besoin.** Lance la version PC avec
+> `BG_RESEAU=1` : ton PC devient le serveur, et l'app iPhone s'y connecte par
+> le Wi-Fi de la maison. Tout est expliqué dans
+> [INSTALLATION.md](INSTALLATION.md).
 
 > [!NOTE]
 > **MetaTrader 5 ne tourne que sous Windows.** C'est pour ça que la version PC
@@ -223,10 +231,11 @@ Tout est dans **[INSTALLATION.md](INSTALLATION.md)**. L'ordre compte :
 
 <a name="version-pc"></a>
 
-## 🖥️ La version PC (Windows)
+## 🖥️ Installer
 
-Double-clique **`CONSTRUIRE.bat`**. Il vérifie Python, installe ce qu'il faut,
-et fabrique **`BillyGold.exe`** à côté. Compte une à trois minutes.
+Ouvre le dossier **`version-pc`** et double-clique **`CONSTRUIRE.bat`**. Il
+vérifie Python, installe ce qu'il faut, et fabrique **`BillyGold.exe`** à côté.
+Compte une à trois minutes.
 
 Ensuite, `BillyGold.exe` démarre le robot et ouvre le tableau de bord dans ton
 navigateur, sur `http://127.0.0.1:8772`. Tout reste sur ta machine : le serveur
@@ -242,20 +251,40 @@ navigateur, sur `http://127.0.0.1:8772`. Tout reste sur ta machine : le serveur
 Tu peux aussi t'en passer complètement :
 
 ```
+cd version-pc
 python lanceur.py
 ```
+
+### 📱 Et l'app iPhone
+
+Le code est dans **`version-ios/`**. Il lui faut XcodeGen et Xcode (ou
+[xtool](https://github.com/xtool-org/xtool) sous Linux et Windows), et un
+identifiant Apple — un compte gratuit suffit pour l'installer sur ton propre
+iPhone. Les étapes sont dans [INSTALLATION.md](INSTALLATION.md).
 
 <a name="dedans"></a>
 
 ## 📦 Ce qu'il y a dedans
 
-| Dossier | Quoi |
-|---|---|
-| `robot/` | Le moteur, les stratégies, le laboratoire, le serveur |
-| `web/` | Tableau de bord et page d'installation iPhone |
-| `pont_mt5_windows/` | Le pont vers MetaTrader 5 sur un PC Windows |
-| `CONSTRUIRE.bat` · `lanceur.py` | La version PC : fabrique et démarre `BillyGold.exe` |
-| `config/` | Réglages de départ et équipes de stratégies mesurées |
+```
+BillyGold/
+├── version-pc/      🖥️  le robot, le tableau de bord, le pont MT5
+│   ├── CONSTRUIRE.bat     fabrique BillyGold.exe sur ta machine
+│   ├── lanceur.py         démarre tout et ouvre le navigateur
+│   ├── robot/             le moteur, les stratégies, le labo, le serveur
+│   ├── web/               le tableau de bord
+│   ├── pont_mt5_windows/  le pont vers MetaTrader 5
+│   └── config/            réglages de départ et équipes mesurées
+│
+└── version-ios/     📱  l'app iPhone (SwiftUI)
+    ├── App/               les écrans
+    ├── Widget/            le widget et l'écran verrouillé
+    ├── Partage/           ce que l'app et le widget partagent
+    └── project.yml        le projet, pour XcodeGen
+```
+
+**Le code des deux versions est là, en entier.** L'app iPhone n'est pas un
+robot : c'est une télécommande. Le robot tourne dans `version-pc/`.
 
 ### Ce que le dépôt ne contient pas — et ne doit pas contenir
 

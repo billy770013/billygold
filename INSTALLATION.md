@@ -1,73 +1,212 @@
-# Installation
+# Guide d'installation
 
-Testé sur Debian 13. Compte **démo** d'abord — voir [AVERTISSEMENT.md](AVERTISSEMENT.md).
+Deux versions, deux chapitres. Prends celui qui te concerne.
 
-## 1. Ce qu'il te faut
+- [🖥️ Version PC (Windows)](#pc) — la plus simple, commence par là
+- [📱 Version iPhone](#ios) — à faire **après** la version PC
+- [🔌 Brancher MetaTrader 5](#mt5)
+- [❓ Ça ne marche pas](#depannage)
 
-- Un serveur Linux (2 Go de RAM suffisent pour un robot)
-- Python 3.11 ou plus
-- Un compte **démo** MetaTrader 5 (gratuit, chez MetaQuotes Ltd)
-- Wine, uniquement si tu fais tourner MT5 sur le serveur Linux
+> [!CAUTION]
+> Lis [AVERTISSEMENT.md](AVERTISSEMENT.md) avant de brancher un compte.
+> Le trading automatique fait perdre de l'argent à la plupart de ceux qui
+> s'y essaient.
 
-MetaTrader 5 n'existe qu'en version Windows. Deux montages possibles :
+---
 
-- **MT5 sur ton PC Windows** (le plus simple) : le dossier
-  `pont_mt5_windows/` s'en charge. Rien à installer sur le serveur.
-- **MT5 sur le serveur, via Wine** : `robot/pont_serveur.py`. Plus de travail,
-  mais le robot tourne sans ton PC.
+<a name="pc"></a>
 
-## 2. Installer
+## 🖥️ Version PC (Windows)
 
-```bash
-git clone <ce-dépôt> billygold && cd billygold
-python3 -m venv .venv && . .venv/bin/activate
-pip install requests
-cp .env.exemple .env      # puis remplis-le
-mkdir -p comptes histo bougies
+### Ce qu'il te faut
+
+**Python.** C'est tout. [python.org/downloads](https://www.python.org/downloads/)
+
+> [!IMPORTANT]
+> Pendant l'installation de Python, coche **« Add python.exe to PATH »**, en
+> bas de la première fenêtre. C'est la case que tout le monde oublie, et sans
+> elle rien ne marchera.
+
+### En trois étapes
+
+**1.** Ouvre le dossier `version-pc`.
+
+**2.** Double-clique **`CONSTRUIRE.bat`**.
+
+Il vérifie Python, installe ce qu'il faut, et fabrique `BillyGold.exe`.
+Compte une à trois minutes la première fois. Une fenêtre noire s'affiche :
+c'est normal, laisse-la travailler.
+
+**3.** Double-clique **`BillyGold.exe`**.
+
+Le tableau de bord s'ouvre tout seul dans ton navigateur, sur
+`http://127.0.0.1:8772`.
+
+> **Pourquoi pas un `.exe` déjà prêt à télécharger ?** Parce qu'un exécutable
+> téléchargé, personne ne peut savoir ce qu'il contient, et les antivirus s'en
+> méfient à juste titre. Ici tu lis tout avant de lancer quoi que ce soit, et
+> c'est ta machine qui fabrique ton exe.
+
+### Sans passer par l'exe
+
+```
+cd version-pc
+python lanceur.py
 ```
 
-Les réglages de départ sont dans `config/`. Copie-les à la racine du dossier
-de travail, le code les cherche à côté de lui :
+### L'écran est vide, avec une liste d'étapes
 
-```bash
-cp config/*.json .
+C'est normal : le robot n'a pas encore tourné. Fais-les **dans cet ordre**, il
+compte :
+
+```
+1.  récupérer l'historique   python robot/recup_rapide.py
+2.  tester sur le passé      python robot/backtest.py
+3.  suivre en direct         python robot/papier.py      (argent fictif)
+4.  brancher un compte DÉMO  (chapitre suivant)
 ```
 
-## 3. Récupérer l'historique des cours
+> [!TIP]
+> Ne saute pas 2 et 3. Elles ne coûtent rien, ne risquent rien, et
+> t'apprendront plus sur la stratégie que n'importe quel tableau de chiffres.
 
-Rien n'est livré avec le dépôt (c'est lourd, et ça se retéléchargeait de toute
-façon).
+---
+
+<a name="ios"></a>
+
+## 📱 Version iPhone
+
+L'app **n'est pas un robot** : c'est une télécommande. Elle affiche et pilote
+un robot qui tourne ailleurs — sur ton PC, ou sur un serveur. **Installe donc
+la version PC d'abord**, sinon l'app n'aura rien à afficher.
+
+### Ce qu'il te faut
+
+- un Mac avec **Xcode**, ou **[xtool](https://github.com/xtool-org/xtool)** sur
+  Linux/Windows
+- **[XcodeGen](https://github.com/yonaskolb/XcodeGen)** (`brew install xcodegen`)
+- un identifiant Apple — un compte gratuit suffit pour installer sur **ton**
+  iPhone
+
+### 1. Dis à l'app où trouver ton robot
 
 ```bash
-python3 robot/donnees.py        # or et argent, chez le courtier
-python3 robot/donnees_btc.py    # bitcoin, données publiques Binance
+cd version-ios
+cp App/Secret.exemple.swift App/Secret.swift
 ```
 
-## 4. Essayer SANS risque
+Ouvre `App/Secret.swift` et mets l'adresse de ton serveur.
+
+#### 🏠 Tu n'as pas de serveur en ligne ? Tu n'en as pas besoin.
+
+Ton PC fera le serveur. Lance la version PC en autorisant le réseau local :
+
+```bat
+cd version-pc
+set BG_RESEAU=1
+python lanceur.py
+```
+
+Le PC affiche alors son adresse :
+
+```
+Ouvert au reseau local : http://192.168.1.42:8772
+```
+
+Recopie **cette adresse** dans `Secret.swift`. L'iPhone et le PC doivent être
+sur le **même Wi-Fi**.
+
+> [!WARNING]
+> `BG_RESEAU=1` rend le tableau de bord accessible à tout ce qui est sur ton
+> réseau. Chez toi c'est sans conséquence. Sur le Wi-Fi d'un hôtel, d'un café
+> ou d'une entreprise, ne le fais pas : la page ne demande pas de mot de passe.
+>
+> Si le PC ne répond pas depuis l'iPhone, c'est le pare-feu Windows : il
+> demande l'autorisation au premier lancement, réponds **Autoriser** pour les
+> réseaux privés.
+
+#### ☁️ Tu as un serveur ?
+
+Mets son adresse en `https://`, sans barre oblique à la fin. Le fichier
+`version-pc/billygold.service` est un exemple de service systemd.
+
+### 2. Mets tes identifiants Apple
+
+Dans `project.yml`, remplace `com.exemple` par un identifiant à toi
+(`com.tonnom` par exemple).
+
+Dans `Partage/BillyGoldPartage.swift`, remplace `TONEQUIPE.TONPREFIXE` par ton
+identifiant d'équipe Apple — il est sur
+[developer.apple.com](https://developer.apple.com/account), en haut à droite.
+
+### 3. Compile
 
 ```bash
-python3 robot/backtest.py       # résultats sur le passé
-python3 robot/papier.py         # suit la stratégie sur un compte fictif
+xcodegen generate     # fabrique le projet Xcode
+open BillyGold.xcodeproj
 ```
 
-C'est l'étape qu'il ne faut pas sauter. Regarde les pertes, pas seulement les
-gains : la ligne `dd` est la plus grosse perte traversée.
+Dans Xcode : choisis ton iPhone, puis ▶. Avec un compte gratuit, l'app est
+valable 7 jours ; il suffit de la réinstaller.
 
-## 5. Lancer pour de vrai (en démo)
+Avec xtool :
 
 ```bash
-python3 robot/serveur.py        # tableau de bord sur http://127.0.0.1:8772
+xtool dev build
 ```
 
-Pour le laisser tourner en permanence, `billygold.service` est un exemple de
-service systemd : adapte `WorkingDirectory` et `ExecStart`, puis
-`systemctl enable --now billygold`.
+---
 
-## 6. Plusieurs utilisateurs (facultatif)
+<a name="mt5"></a>
 
-`robot/passerelle.py` ajoute des comptes séparés, chacun avec son MT5 et son
-robot. C'est la partie la plus liée à l'installation d'origine (systemd, nginx,
-notifications iPhone) : attends-toi à devoir l'adapter.
+## 🔌 Brancher MetaTrader 5
 
-**Il n'y a pas d'abonnement ni de paiement.** Tout compte créé a accès. Le seul
-verrou est « bloqué », posé à la main par l'administrateur.
+MetaTrader 5 **ne tourne que sous Windows**. C'est pour ça que la version PC
+est la plus directe : le robot, le pont et le tableau de bord sont sur la même
+machine.
+
+1. Installe **MetaTrader 5** et ouvre un compte **démo** chez ton courtier.
+2. Dans MT5 : *Outils → Options → Expert Advisors* → coche
+   **« Autoriser le trading automatique »**.
+3. Ouvre `version-pc/pont_mt5_windows/mt5_pont.py` et remplis :
+
+```python
+COMPTE, SERVEUR, MDP = 12345678, "MonCourtier-Demo", "mon_mot_de_passe"
+SYMBOLE = "XAUUSD"
+MODE = "dry"          # il écrit ce qu'il ferait, sans rien envoyer
+COMPTE_REEL = False   # il refuse un compte réel
+```
+
+4. Lance-le : `python pont_mt5_windows/mt5_pont.py`
+
+Laisse `MODE = "dry"` plusieurs jours. Lis ce qu'il dit qu'il aurait fait.
+Quand tu es d'accord avec lui, passe à `"confirmation"`, puis à `"auto"`.
+
+> [!CAUTION]
+> **Le compte réel.** Il est possible, jamais par défaut : `COMPTE_REEL = True`
+> pour l'or, `COMPTE_REEL_BTC=1` pour le bitcoin. Avant d'y toucher, règle les
+> plafonds en euros dans le tableau de bord, et n'engage qu'une somme que tu
+> peux perdre en entier sans que ça change ta vie.
+
+---
+
+<a name="depannage"></a>
+
+## ❓ Ça ne marche pas
+
+| Ce que tu vois | Ce qui se passe |
+|---|---|
+| `'python' n'est pas reconnu` | Python n'est pas dans le PATH. Réinstalle-le en cochant **« Add python.exe to PATH »** |
+| `CONSTRUIRE.bat` se ferme aussitôt | Ouvre-le depuis une invite de commandes pour lire l'erreur, ou regarde `.build\construction.log` |
+| L'exe se construit mais se ferme | Lance-le depuis une invite de commandes : le message d'erreur restera affiché |
+| **Le port 8772 est déjà utilisé** | Une autre copie tourne déjà. Ferme-la, ou change de port : `set BG_PORT=8773` |
+| Page blanche, ou 404 | Tu as lancé `serveur.py` tout seul. Lance `lanceur.py`, ou `BillyGold.exe` |
+| Tableau de bord vide | Normal : le robot n'a pas encore tourné. Suis les 4 étapes affichées |
+| L'iPhone ne joint pas le PC | `BG_RESEAU=1` oublié, pare-feu Windows, ou les deux ne sont pas sur le même Wi-Fi |
+| MT5 : « ce n'est pas un compte démo » | C'est voulu. Mets `COMPTE_REEL = True` **seulement** si tu sais ce que tu fais |
+| MT5 : rien ne part | `MODE` est sur `"dry"`, et « Autoriser le trading automatique » doit être coché dans MT5 |
+| L'antivirus bloque l'exe | Il se méfie des exe fabriqués par PyInstaller. C'est **ton** exe, construit sur **ta** machine, à partir du code que tu peux lire |
+
+Toujours bloqué ? Ouvre une issue avec le **message d'erreur complet**, ta
+version de Python et ton système. Jamais d'identifiant ni de mot de passe dans
+une issue : elle est publique.

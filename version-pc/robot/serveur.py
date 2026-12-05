@@ -623,4 +623,19 @@ if __name__ == "__main__":
         os.makedirs(BOUGIES, exist_ok=True)
     for f in ((surveiller, alertes, resumes) if COMPTE_ID else (surveiller, calendrier, alertes, resumes)):
         threading.Thread(target=f, daemon=True).start()
-    ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
+    # Par defaut le serveur n'ecoute que la machine elle-meme : rien ne sort.
+    # BG_RESEAU=1 l'ouvre au reseau local, pour que l'iPhone puisse joindre
+    # ce PC sans passer par un serveur en ligne. A ne faire que sur un reseau
+    # de confiance : la page ne demande pas de mot de passe.
+    reseau = os.environ.get("BG_RESEAU") == "1"
+    hote = "0.0.0.0" if reseau else "127.0.0.1"
+    if reseau:
+        import socket as _s
+        try:
+            with _s.socket(_s.AF_INET, _s.SOCK_DGRAM) as d:
+                d.connect(("10.255.255.255", 1)); ip = d.getsockname()[0]
+        except OSError:
+            ip = "l'adresse IP de ce PC"
+        print(f"Ouvert au reseau local : http://{ip}:{PORT}")
+        print("A mettre dans Secret.swift de l'app iPhone (meme Wi-Fi).")
+    ThreadingHTTPServer((hote, PORT), H).serve_forever()

@@ -32,3 +32,5 @@ wine11/
 __pycache__/
 *.pyc
 .venv/
+App/Secret.swift
+version-ios/App/Secret.swift

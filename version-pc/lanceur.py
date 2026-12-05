@@ -51,6 +51,10 @@ def main():
     os.chdir(robot)
 
     print(f"BillyGold démarre sur http://127.0.0.1:{PORT}")
+    if os.environ.get("BG_RESEAU") == "1":
+        print("Mode réseau local : l'app iPhone pourra joindre ce PC.")
+    else:
+        print("Pour que l'app iPhone s'y connecte : BG_RESEAU=1")
     print("Ferme cette fenêtre pour tout arrêter.")
     threading.Thread(target=ouvrir_le_navigateur, daemon=True).start()
 
