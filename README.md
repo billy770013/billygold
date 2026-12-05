@@ -22,7 +22,9 @@
   <a href="#comment-il-decide">Comment il décide</a> ·
   <a href="#garde-fous">Garde-fous</a> ·
   <a href="#demarrer">Démarrer</a> ·
+  <a href="#version-pc">Version PC</a> ·
   <a href="#dedans">Dedans</a> ·
+  <a href="#ta-version">Ta version</a> ·
   <a href="#english">English</a>
 </p>
 
@@ -126,14 +128,23 @@ Le second gère **plusieurs utilisateurs**, chacun avec son MT5 et son robot.
 
 ## 🛡️ Les garde-fous
 
-Ils sont dans le code, et ils y sont parce qu'ils ont servi. **Garde-les.**
+**C'est toi qui décides, mais rien ne se fait tout seul.** Le compte réel est
+possible : il n'est jamais le défaut. Chaque verrou se lève à la main, dans un
+fichier que tu peux lire.
 
-| Garde-fou | Où | Ce qu'il fait |
-|---|---|---|
-| Démo obligatoire | `pont_mt5_windows/mt5_pont.py` | **Refuse de tourner** si le compte n'est pas un compte démo. Démarre en mode `dry` : il écrit ce qu'il ferait, sans rien envoyer |
-| Bitcoin en démo seule | `robot/pont_btc.py` | **Refuse tout compte réel** |
-| Plafonds en euros | `robot/pont_compte.py` | Le compte réel demande une autorisation explicite, puis des plafonds : par trade, par jour, et taille de lot maximale |
-| Risques acceptés | `robot/support.py` | L'avertissement doit être accepté avant de brancher un compte |
+| Verrou | Où | Par défaut | Pour le lever |
+|---|---|---|---|
+| Mode `dry` | `pont_mt5_windows/mt5_pont.py` | Écrit ce qu'il ferait, **n'envoie aucun ordre** | `MODE = "confirmation"` puis `"auto"` |
+| Compte réel (or) | `pont_mt5_windows/mt5_pont.py` | S'arrête devant un compte réel | `COMPTE_REEL = True` |
+| Compte réel (bitcoin) | `robot/pont_btc.py` | S'arrête devant un compte réel | `COMPTE_REEL_BTC=1` dans l'environnement |
+| Plafonds en euros | `robot/pont_compte.py` | Par trade, par jour, taille de lot maximale | à régler, pas à retirer |
+| Risques acceptés | `robot/support.py` | L'avertissement doit être accepté | — |
+
+> [!WARNING]
+> Lève-les **dans l'ordre** : backtest, papier, démo, et seulement ensuite le
+> réel, avec une somme que tu peux perdre en entier sans que ça change ta vie.
+> Le bitcoin bouge beaucoup plus vite que l'or : un réglage qui tenait sur
+> XAUUSD ne tient pas forcément sur BTCUSD.
 
 <a name="demarrer"></a>
 
@@ -152,6 +163,30 @@ Tout est dans **[INSTALLATION.md](INSTALLATION.md)**. L'ordre compte :
 > [!TIP]
 > Ne saute pas les étapes 3 et 4. Elles ne coûtent rien et elles t'apprendront plus sur la stratégie que n'importe quel tableau de chiffres.
 
+<a name="version-pc"></a>
+
+## 🖥️ La version PC (Windows)
+
+Double-clique **`CONSTRUIRE.bat`**. Il vérifie Python, installe ce qu'il faut,
+et fabrique **`BillyGold.exe`** à côté. Compte une à trois minutes.
+
+Ensuite, `BillyGold.exe` démarre le robot et ouvre le tableau de bord dans ton
+navigateur, sur `http://127.0.0.1:8772`. Tout reste sur ta machine : le serveur
+écoute sur `127.0.0.1`, c'est-à-dire toi et personne d'autre.
+
+> [!NOTE]
+> **Pourquoi un `.bat` et pas un `.exe` tout prêt à télécharger ?**
+> Parce qu'un exe téléchargé, personne ne peut savoir ce qu'il contient — et
+> les antivirus s'en méfient à juste titre. Ici tu lis tout avant de lancer
+> quoi que ce soit : `CONSTRUIRE.bat`, `lanceur.py`, `robot/`. Tu modifies ce
+> que tu veux. Et c'est **ta** machine qui fabrique **ton** exe.
+
+Tu peux aussi t'en passer complètement :
+
+```
+python lanceur.py
+```
+
 <a name="dedans"></a>
 
 ## 📦 Ce qu'il y a dedans
@@ -161,6 +196,7 @@ Tout est dans **[INSTALLATION.md](INSTALLATION.md)**. L'ordre compte :
 | `robot/` | Le moteur, les stratégies, le laboratoire, le serveur |
 | `web/` | Tableau de bord et page d'installation iPhone |
 | `pont_mt5_windows/` | Le pont vers MetaTrader 5 sur un PC Windows |
+| `CONSTRUIRE.bat` · `lanceur.py` | La version PC : fabrique et démarre `BillyGold.exe` |
 | `config/` | Réglages de départ et équipes de stratégies mesurées |
 
 ### Ce que le dépôt ne contient pas — et ne doit pas contenir
@@ -168,6 +204,56 @@ Tout est dans **[INSTALLATION.md](INSTALLATION.md)**. L'ordre compte :
 Les données vivantes ont été retirées : **comptes utilisateurs, mots de passe, jetons, identifiants d'appareils, identifiants MT5, journaux**. Le `.gitignore` les tient à l'écart — ne le contourne pas.
 
 L'historique des cours n'est pas livré non plus : il est lourd, et se retélécharge en une commande.
+
+<a name="ta-version"></a>
+
+## 🔧 Fais-en ta version, et repartage-la
+
+**Ce dépôt est fait pour être modifié.** Si tu changes une stratégie, ajoutes
+un marché, corriges un bug, traduis l'interface ou branches un autre courtier :
+publie-le. Que chacun reprenne le travail des autres plutôt que de recommencer
+dans son coin.
+
+**Si tu veux que ça revienne ici :**
+
+```bash
+# 1. Fork le dépôt sur GitHub (bouton "Fork", en haut à droite)
+git clone https://github.com/TON-NOM/billygold.git
+cd billygold
+git checkout -b ma-modification
+
+# 2. Modifie, teste sur le PASSÉ et en PAPIER avant de proposer
+python robot/backtest.py
+python robot/papier.py
+
+# 3. Pousse et ouvre une Pull Request
+git push origin ma-modification
+```
+
+**Si tu préfères garder ta version à part :** fais-le, c'est la licence MIT.
+Mets juste un lien vers ce dépôt pour que les gens retrouvent l'original, et
+dis clairement ce que tu as changé.
+
+### Ce qui sera accepté volontiers
+
+- des corrections de bugs, avec la façon de reproduire le problème
+- une stratégie **avec ses chiffres de backtest** : période testée, rendement,
+  perte maximale traversée, nombre de trades, facteur de profit
+- un nouveau courtier ou un nouveau marché
+- des traductions, de la documentation, des exemples
+
+### Ce qui sera refusé
+
+- **une stratégie sans chiffres**, ou testée sur quelques semaines
+- tout ce qui retire les plafonds de perte ou les rend contournables par défaut
+- une promesse de gain, dans le code ou dans le texte
+- un identifiant, un mot de passe, un jeton, un numéro de compte — même en
+  exemple, même commenté
+
+> [!IMPORTANT]
+> Une stratégie qui a bien marché sur le passé n'a rien prouvé. Si tu proposes
+> la tienne, dis sur quelle période tu l'as testée **et** ce qu'elle a perdu
+> dans son pire moment. C'est ce chiffre-là qui intéresse les gens sérieux.
 
 ## 📄 Licence
 
@@ -186,8 +272,12 @@ L'historique des cours n'est pas livré non plus : il est lourd, et se retéléc
 
 - **Risk first**: ATR-based stops and targets, break-even, partial take-profit, daily loss cap, automatic pause during economic news.
 - **A team, not a recipe**: independent tactics vote, instead of betting everything on one idea.
-- **Safety rails in the code**: the MT5 bridge **refuses non-demo accounts** and starts in `dry` mode; the bitcoin bridge refuses live accounts entirely; live accounts require explicit opt-in plus per-trade, per-day and lot-size caps.
+- **Safety rails, not walls**: live trading is possible but never the default. The MT5 bridge starts in `dry` mode (it prints what it would do and sends nothing) and stops at a non-demo account until you set `COMPTE_REEL = True` yourself; the bitcoin bridge needs `COMPTE_REEL_BTC=1`; live accounts also carry per-trade, per-day and lot-size caps.
 - **No subscription, no payment, no telemetry.**
+
+**Windows build**: double-click `CONSTRUIRE.bat`. It checks Python, installs what it needs and builds `BillyGold.exe` next to it, which serves the dashboard on `http://127.0.0.1:8772`. No prebuilt exe is shipped on purpose — you read the source and build it yourself.
+
+**Fork it and share it back.** Bug fixes, new brokers, new markets, translations are all welcome. A new strategy must come **with its backtest numbers** — tested period, return, maximum drawdown, number of trades, profit factor. Anything that removes the loss caps by default, or promises gains, will be turned down.
 
 Getting started: see [INSTALLATION.md](INSTALLATION.md). Order matters — install, fetch history, **backtest**, **paper-trade**, and only then a demo account.
 

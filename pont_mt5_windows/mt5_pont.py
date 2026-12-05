@@ -1,12 +1,26 @@
 #!/usr/bin/env python3
-"""BillyGold — PONT MT5 (PC Windows). COMPTE DÉMO uniquement.
+"""BillyGold — PONT MT5 (PC Windows).
 Recopie la position du tableau de bord BillyGold sur MT5 (même sens, stop-loss, objectif).
-MODE = "dry" par défaut : il affiche ce qu'il ferait, SANS envoyer d'ordre."""
+
+DEUX verrous, dans cet ordre :
+  MODE = "dry" par défaut : il affiche ce qu'il ferait, SANS envoyer d'ordre.
+  COMPTE_REEL = False par défaut : il refuse de se connecter ailleurs qu'à
+  un compte démo.
+
+Les deux se changent ici, en clair, et c'est TOI qui décides. Mais lis
+AVERTISSEMENT.md avant de toucher au second : sur un compte réel, chaque
+ligne de ce fichier dépense ton argent."""
 import time, requests
 import MetaTrader5 as mt5
 
-# Ton compte DÉMO MetaTrader 5 (jamais un compte réel ici).
+# Ton compte MetaTrader 5.
 COMPTE, SERVEUR, MDP = 0, "MetaQuotes-Demo", ""
+
+# Mets True SEULEMENT si tu veux trader avec de l'argent réel, en sachant
+# ce que tu fais. À False, le pont s'arrête net devant un compte réel.
+# Ce n'est pas une formalité : le trading automatique fait perdre de
+# l'argent à la plupart de ceux qui s'y essaient.
+COMPTE_REEL = False
 SYMBOLE = "XAUUSD"
 MODE = "dry"          # "dry" (aucun ordre) | "confirmation" (demande avant) | "auto"
 LOT = 0.01
@@ -18,11 +32,20 @@ def connecter():
     if not mt5.initialize(login=COMPTE, server=SERVEUR, password=MDP):
         print("Connexion MT5 échouée :", mt5.last_error()); return False
     a = mt5.account_info()
-    if a.trade_mode != mt5.ACCOUNT_TRADE_MODE_DEMO:
-        print("SÉCURITÉ : ce n'est PAS un compte démo. Arrêt."); return False
+    demo = a.trade_mode == mt5.ACCOUNT_TRADE_MODE_DEMO
+    if not demo and not COMPTE_REEL:
+        print("Ce n'est PAS un compte démo, et COMPTE_REEL vaut False. Arrêt.")
+        print("Pour trader en réel : mets COMPTE_REEL = True en haut de ce fichier.")
+        return False
+    if not demo:
+        print("!" * 62)
+        print("COMPTE RÉEL. Les ordres qui suivent engagent ton argent.")
+        print(f"Mode : {MODE}  |  lot : {LOT}")
+        print("!" * 62)
     if not mt5.symbol_select(SYMBOLE, True):
         print("Symbole introuvable :", SYMBOLE); return False
-    print(f"Connecté au compte DÉMO {a.login} | solde {a.balance} {a.currency}")
+    print(f"Connecté au compte {'DÉMO' if demo else 'RÉEL'} {a.login} "
+          f"| solde {a.balance} {a.currency}")
     return True
 
 def ma_position():

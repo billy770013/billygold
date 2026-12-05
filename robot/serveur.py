@@ -12,6 +12,20 @@ PARIS = ZoneInfo("Europe/Paris")
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ICI = os.path.dirname(os.path.abspath(__file__))
+
+
+def page(nom):
+    """Chemin d'un fichier de l'interface.
+
+    En production, les pages sont posées à côté de serveur.py. Dans le dépôt
+    elles vivent dans web/, un cran au-dessus : sans ce repli, le tableau de
+    bord répond 404 à qui lance le projet tel qu'il est publié.
+    """
+    ici = os.path.join(ICI, nom)
+    if os.path.exists(ici):
+        return ici
+    voisin = os.path.join(os.path.dirname(ICI), "web", nom)
+    return voisin if os.path.exists(voisin) else ici
 # Un AUTRE compte (15/11/2026, le collègue de Billy) = même code, lancé avec BG_COMPTE=<id> :
 # ses fichiers dans comptes/<id>/, son terminal MT5 + son robot (pont_compte.py), pas de BTC, pas de Telegram à Billy.
 COMPTE_ID = os.environ.get("BG_COMPTE", "")
@@ -523,7 +537,7 @@ class H(BaseHTTPRequestHandler):
         u = urllib.parse.urlsplit(self.path); p = u.path.rstrip("/")
         q = dict(urllib.parse.parse_qsl(u.query))
         if p in ("", "/dashboard", "/index.html"):
-            return self._fichier(os.path.join(ICI, "dashboard.html"), "text/html; charset=utf-8")
+            return self._fichier(page("dashboard.html"), "text/html; charset=utf-8")
         marche = "btc" if (q.get("marche") == "btc" or q.get("symbole") == "BTCUSD") and "btc" in FICHIERS else "or"
         FX = F(marche)
         if p == "/api/etat":

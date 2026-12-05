@@ -1,4 +1,8 @@
-"""BillyGold — ROBOT BITCOIN (09/11/2026). COMPTE DÉMO UNIQUEMENT (refuse tout compte réel).
+"""BillyGold — ROBOT BITCOIN (09/11/2026).
+
+Démo par défaut. Pour le lancer sur un compte réel, mets COMPTE_REEL_BTC=1
+dans l'environnement — et lis AVERTISSEMENT.md d'abord. Le bitcoin bouge
+beaucoup plus vite que l'or : un stop qui tenait sur XAUUSD ne tient pas ici.
 
 Tourne sous Wine avec le Python Windows, sur un MetaTrader À PART (BlackBull, compte démo 941013) :
 le robot et le terminal de l'or ne sont jamais touchés.
@@ -53,11 +57,21 @@ def connecter():
         PS.log("connexion MT5 (BTC) impossible", mt5.last_error())
         return False
     a = mt5.account_info()
-    if a is None or a.trade_mode != mt5.ACCOUNT_TRADE_MODE_DEMO:
-        PS.log("SÉCURITÉ : ce n'est pas un compte démo -> arrêt")
+    if a is None:
+        PS.log("compte MT5 illisible -> arrêt")
+        mt5.shutdown(); sys.exit(2)
+    demo = a.trade_mode == mt5.ACCOUNT_TRADE_MODE_DEMO
+    # Le choix revient à celui qui lance le robot, pas à nous. Mais il doit
+    # être posé exprès : une variable d'environnement, jamais par défaut.
+    if not demo and os.environ.get("COMPTE_REEL_BTC") != "1":
+        PS.log("ce n'est pas un compte démo et COMPTE_REEL_BTC n'est pas à 1 -> arrêt")
         mt5.shutdown(); sys.exit(2)
     mt5.symbol_select(SYM, True)
-    PS.log("BTC connecté au compte démo", a.login, a.balance, a.currency)
+    if demo:
+        PS.log("BTC connecté au compte démo", a.login, a.balance, a.currency)
+    else:
+        PS.log("BTC connecté à un COMPTE RÉEL", a.login, a.balance, a.currency,
+               "— les ordres engagent de l'argent")
     return True
 
 
