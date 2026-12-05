@@ -4,7 +4,7 @@ Démo par défaut. Pour le lancer sur un compte réel, mets COMPTE_REEL_BTC=1
 dans l'environnement — et lis AVERTISSEMENT.md d'abord. Le bitcoin bouge
 beaucoup plus vite que l'or : un stop qui tenait sur XAUUSD ne tient pas ici.
 
-Tourne sous Wine avec le Python Windows, sur un MetaTrader À PART (BlackBull, compte démo 941013) :
+Tourne sous Wine avec le Python Windows, sur un MetaTrader À PART (BlackBull, un compte démo à part) :
 le robot et le terminal de l'or ne sont jamais touchés.
 Équipe validée par le labo (equipe_btc.json, voir labo_btc.py / labo_btc2.py / equipe_btc.py) :
   - Bollinger (4 h)  : objectif fixe (SL/TP en ATR, posés chez le courtier)
